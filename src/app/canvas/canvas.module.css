@@ -49,3 +49,8 @@
 @media(prefers-reduced-motion:reduce){.panel{animation:none}}
 
 .readLink{font-size:12px;white-space:nowrap}.shell :focus-visible{outline:2px solid var(--ink);outline-offset:3px}.viewport:focus-visible{outline-offset:-3px}.panelNav button:disabled{opacity:.5}@media(pointer:coarse){.readLink{min-height:44px;display:flex;align-items:center}}
+
+/* Paths are authored source → destination; negative offset advances dashes along them. */
+.edges path:not([data-visited=true]){animation:connectorFlow 1.2s linear infinite}
+@keyframes connectorFlow{from{stroke-dashoffset:0}to{stroke-dashoffset:-11}}
+@media(prefers-reduced-motion:reduce){.edges path:not([data-visited=true]){animation:none}}
