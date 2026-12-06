@@ -1,7 +1,5 @@
-import EditorialHome from './components/EditorialHome'
-import { getResume } from './lib/resume'
+import LivingCanvas from './canvas/LivingCanvas'
 
-export default async function Home() {
-  const data = await getResume()
-  return <EditorialHome data={data} />
+export default function Home() {
+  return <LivingCanvas />
 }
