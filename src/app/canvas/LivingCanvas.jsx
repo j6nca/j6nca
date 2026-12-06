@@ -3,6 +3,7 @@ import {useEffect,useState,useRef} from 'react';
 import {layout,edges,blocked,route} from './journey';
 import {proximity} from './proximity.mjs';
 import {content} from './content';
+import Props from './Props';
 import Sprite from './Sprite';
 import styles from './canvas.module.css';
 export default function LivingCanvas(){
@@ -15,13 +16,16 @@ export default function LivingCanvas(){
  const direction=useRef('down');
  const previousOrientation=useRef(false);
  const camera=useRef({x:0,y:0,z:1,follow:true}),cameraFrame=useRef(0);
+ const cat=useRef(null),catPos=useRef({x:64,y:460});
+ const [companion,setCompanion]=useState(false),[visited,setVisited]=useState([]);
+ const companionRef=useRef(false);companionRef.current=companion;
  const [zoom,setZoom]=useState(1);
  const chapters=layout(portrait);
  const nodesRef=useRef(chapters);nodesRef.current=chapters;
  const waypoints=useRef([]),nearRef=useRef(null),panelRef=useRef(null);
  const automatic=useRef(false);
  const [near,setNear]=useState(null),[selected,setSelected]=useState(null);
- function openNode(id,auto=false){automatic.current=auto;if(!auto){target.current=null;waypoints.current=[];}panelRef.current=id;setSelected(id);window.history.replaceState(null,'','#'+id)}
+ function openNode(id,auto=false){automatic.current=auto;if(!auto){target.current=null;waypoints.current=[];}panelRef.current=id;setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);window.history.replaceState(null,'','#'+id)}
  function closeNode(){if(!panelRef.current)return;panelRef.current=null;setSelected(null);window.history.replaceState(null,'',window.location.pathname+window.location.search)}
  useEffect(()=>{const sync=()=>{const id=window.location.hash.slice(1);if(Object.prototype.hasOwnProperty.call(content,id))openNode(id);else{panelRef.current=null;setSelected(null)}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
  const panelElement=useRef(null),returnFocus=useRef(null);
@@ -30,7 +34,7 @@ export default function LivingCanvas(){
  const width=portrait?720:2400,height=portrait?2400:720;
  useEffect(()=>{
  const p=pos.current; if(portrait!==previousOrientation.current){[p.x,p.y]=[p.y,p.x];previousOrientation.current=portrait}target.current=null;waypoints.current=[];const nearby=proximity(p,nodesRef.current,nearRef.current);nearRef.current=nearby;setNear(nearby);
- if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';
+ if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';catPos.current={x:p.x-36,y:p.y+20};if(cat.current)cat.current.style.transform='translate('+catPos.current.x+'px,'+catPos.current.y+'px)';
  },[portrait]);
  useEffect(()=>{
  const v=viewport.current,w=world.current,cam=camera.current;
@@ -68,6 +72,7 @@ export default function LivingCanvas(){
  const next=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');
  if(direction.current!==next){direction.current=next;setFacing(next)}
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';
+ if(companionRef.current&&cat.current){const q=catPos.current,dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);if(d>44){const s=Math.min(d-44,260*dt);q.x+=dx/d*s;q.y+=dy/d*s;}cat.current.style.transform='translate('+q.x+'px,'+q.y+'px)';}
  frame.current=requestAnimationFrame(tick);
  }
  function wake(){camera.current.follow=true;viewport.current.dispatchEvent(new Event('camerawake'));if(!frame.current){last.current=0;setWalking(true);frame.current=requestAnimationFrame(tick)}}
@@ -85,10 +90,12 @@ export default function LivingCanvas(){
  return()=>{cancelAnimationFrame(frame.current);frame.current=0;stop();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',stop);el.removeEventListener('canvasmove',wake);joy.removeEventListener('pointerdown',joyDown);joy.removeEventListener('pointermove',joyMove);joy.removeEventListener('lostpointercapture',joyUp);joy.removeEventListener('pointercancel',joyUp)}
  },[width,height]);
  return <main className={styles.shell} data-theme={theme}>
- <header className={styles.hud}><strong>j6n.</strong><label>Explore <select aria-label="Jump to destination" value={selected||""} onChange={e=>e.target.value?openNode(e.target.value):closeNode()}><option value="">Choose destination</option>{chapters.map(n=><option key={n.id} value={n.id}>{n.title}</option>)}</select></label><label>Theme <select value={theme} onChange={e=>{setTheme(e.target.value);localStorage.setItem('canvas-theme',e.target.value)}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><a href="/">Portfolio</a><button id="canvas-recenter">Recenter</button><button id="canvas-overview">Overview</button><button id="canvas-minus" aria-label="Zoom out">−</button><span>{Math.round(zoom*100)}%</span><button id="canvas-plus" aria-label="Zoom in">+</button></header>
+ <header className={styles.hud}><strong>j6n.</strong><label>Explore <select aria-label="Jump to destination" value={selected||""} onChange={e=>e.target.value?openNode(e.target.value):closeNode()}><option value="">Choose destination</option>{chapters.map(n=><option key={n.id} value={n.id}>{n.title}</option>)}</select></label><label>Theme <select value={theme} onChange={e=>{setTheme(e.target.value);localStorage.setItem('canvas-theme',e.target.value)}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><a href="/">Portfolio</a><button aria-pressed={companion} onClick={()=>{catPos.current={x:Math.max(16,pos.current.x-36),y:Math.min(height-16,pos.current.y+20)};setCompanion(v=>!v)}}>Cat {companion?"on":"off"}</button><button id="canvas-recenter">Recenter</button><button id="canvas-overview">Overview</button><button id="canvas-minus" aria-label="Zoom out">−</button><span>{Math.round(zoom*100)}%</span><button id="canvas-plus" aria-label="Zoom in">+</button></header>
  <div className={styles.viewport} ref={viewport} tabIndex={-1}><div ref={world} className={styles.world} style={{width,height}}>
- <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
- {chapters.map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
+ <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} data-visited={visited.includes(a)&&visited.includes(b)} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
+ <Props nodes={chapters} portrait={portrait} near={near}/>
+ {chapters.map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} data-visited={visited.includes(n.id)} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
+ <div ref={cat} className={styles.cat} hidden={!companion} style={{transform:'translate('+catPos.current.x+'px,'+catPos.current.y+'px)'}} aria-hidden="true"><svg viewBox="0 0 20 16" shapeRendering="crispEdges"><path d="M3 4V0h3v3h5V0h3v5h2v8H3z M16 9h3V5h1v7h-4z" fill="#bd906b"/><path d="M5 6h2v2H5z M10 6h2v2h-2z" fill="#37434b"/><path d="M5 13h3v3H5z M11 13h3v3h-3z" fill="#8b624a"/></svg></div>
  <div ref={player} className={styles.player} aria-hidden="true"><Sprite sheet="/canvas/avatar.svg" facing={facing} walking={walking}/></div>
  </div></div>{near&&!selected&&<button className={styles.prompt} onClick={()=>openNode(near)}>Explore {chapters.find(n=>n.id===near)?.title} · E</button>}{selected&&<aside ref={panelElement} tabIndex={-1} className={styles.panel} aria-labelledby="canvas-panel-title"><button onClick={()=>{closeNode();viewport.current?.focus({preventScroll:true})}}>Close ×</button><h2 id="canvas-panel-title">{content[selected].title}</h2><p>{content[selected].text}</p>{content[selected].projects?.map(([name,description,url])=><a key={name} className={styles.project} href={url}><strong>{name} ↗</strong><span>{description}</span></a>)}<div className={styles.links}>{content[selected].links?.map(([label,url])=><a key={url} href={url}>{label} ↗</a>)}</div><nav className={styles.panelNav} aria-label="Journey destinations">{chapters.filter(n=>n.id!==selected).map(n=><button key={n.id} onClick={()=>openNode(n.id)}>{n.title}</button>)}</nav></aside>}<div className={styles.controls}>WASD / arrows · click or tap to walk</div><div id="canvas-joystick" className={styles.joystick} aria-hidden="true"><span/></div></main>
 }
