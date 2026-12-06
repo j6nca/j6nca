@@ -20,3 +20,5 @@
 .player .sprite{position:absolute;left:-24px;top:-64px}
 
 .prop{position:absolute;width:64px;height:64px;transform:translate(-50%,-50%);pointer-events:none;image-rendering:pixelated}.statusLight{opacity:.9}
+
+.cat{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:1}.cat svg{position:absolute;width:30px;height:24px;left:-15px;top:-24px}.edges path[data-visited=true]{stroke-dasharray:none;stroke-width:3}.node[data-visited=true]{border-color:var(--edge)}.prop[data-active=true] .statusLight{animation:statusPulse 1.2s steps(2,end) infinite alternate}@keyframes statusPulse{to{opacity:.3}}.panel{animation:panelEnter .18s ease-out}@keyframes panelEnter{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:translateX(0)}}@media(orientation:portrait){.panel{animation-name:sheetEnter}@keyframes sheetEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}@media(prefers-reduced-motion:reduce){.panel,.prop[data-active=true] .statusLight{animation:none}}

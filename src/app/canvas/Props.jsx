@@ -6,4 +6,4 @@ const art={
  projects:<><path d="M8 2h16v4h4v24H4V12h4z" fill="#657d72"/><path d="M9 7h14v12H9z" fill="#28343a"/><path d="M12 10h8v6h-8z" fill="#a6bca3"/><path d="M9 21h14v3H9z" fill="#37434b"/><rect x="11" y="20" width="3" height="3" fill="#d5a276"/><rect x="20" y="21" width="2" height="2" fill="#d5a276"/></>,
  writing:<><path d="M3 8h13v20H3z M16 8h13v20H16z" fill="#b58c6c"/><path d="M5 6h10v19H5z M17 6h10v19H17z" fill="#eee4d0"/><path d="M7 10h6v2H7z M7 15h6v2H7z M19 10h6v2h-6z M19 15h6v2h-6z" fill="#65727b"/></>
 };
-export default function Props({nodes,portrait}){return nodes.filter(n=>art[n.id]).map(n=><svg key={n.id} className={styles.prop} style={{left:n.x+(portrait?105:0),top:n.y+(portrait?0:-78)}} viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">{art[n.id]}</svg>)}
+export default function Props({nodes,portrait,near}){return nodes.filter(n=>art[n.id]).map(n=><svg key={n.id} className={styles.prop} data-active={near===n.id} style={{left:n.x+(portrait?105:0),top:n.y+(portrait?0:-78)}} viewBox="0 0 32 32" shapeRendering="crispEdges" aria-hidden="true">{art[n.id]}</svg>)}
