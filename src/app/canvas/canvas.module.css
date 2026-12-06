@@ -47,3 +47,5 @@
 }
 @keyframes topPanelEnter{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.panel{animation:none}}
+
+.readLink{font-size:12px;white-space:nowrap}.shell :focus-visible{outline:2px solid var(--ink);outline-offset:3px}.viewport:focus-visible{outline-offset:-3px}.panelNav button:disabled{opacity:.5}@media(pointer:coarse){.readLink{min-height:44px;display:flex;align-items:center}}
