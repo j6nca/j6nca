@@ -1,5 +1,6 @@
 'use client';
 import {useEffect,useState,useRef} from 'react';
+import {layout,edges,blocked,nearest,route} from './journey';
 import styles from './canvas.module.css';
 export default function LivingCanvas(){
  const [theme,setTheme]=useState('system');
@@ -12,10 +13,16 @@ export default function LivingCanvas(){
  const previousOrientation=useRef(false);
  const camera=useRef({x:0,y:0,z:1,follow:true}),cameraFrame=useRef(0);
  const [zoom,setZoom]=useState(1);
- const chapters=['Start','About','Career','Projects','Life','Contact'];
+ const chapters=layout(portrait);
+ const nodesRef=useRef(chapters);nodesRef.current=chapters;
+ const waypoints=useRef([]),nearRef=useRef(null),panelRef=useRef(null);
+ const [near,setNear]=useState(null),[selected,setSelected]=useState(null);
+ function openNode(id){keys.current.clear();stick.current={x:0,y:0};target.current=null;waypoints.current=[];panelRef.current=id;setSelected(id)}
+ function closeNode(){panelRef.current=null;setSelected(null)}
+ useEffect(()=>{const onKey=e=>{if(e.key==='Escape')closeNode();if(e.key.toLowerCase()==='e'&&!panelRef.current&&nearRef.current&&!e.target.closest('input,select,textarea,button,a,[contenteditable]'))openNode(nearRef.current)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[]);
  const width=portrait?720:2400,height=portrait?2400:720;
  useEffect(()=>{
- const p=pos.current; if(portrait!==previousOrientation.current){[p.x,p.y]=[p.y,p.x];previousOrientation.current=portrait}target.current=null;
+ const p=pos.current; if(portrait!==previousOrientation.current){[p.x,p.y]=[p.y,p.x];previousOrientation.current=portrait}target.current=null;waypoints.current=[];nearRef.current=null;setNear(null);
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';
  },[portrait]);
  useEffect(()=>{
@@ -29,9 +36,9 @@ export default function LivingCanvas(){
  function scale(z,x=v.clientWidth/2,y=v.clientHeight/2){z=Math.max(.12,Math.min(2,z));cam.x=x-(x-cam.x)*z/cam.z;cam.y=y-(y-cam.y)*z/cam.z;cam.z=z;cam.follow=false;clamp();paint();setZoom(z)}
  function wheel(e){e.preventDefault();const r=v.getBoundingClientRect();scale(cam.z*Math.exp(-e.deltaY*.001),e.clientX-r.left,e.clientY-r.top)}
  const pointers=new Map();let dragged=false;
- function start(e){if(e.button!==0&&e.button!==1)return;if(!pointers.size)dragged=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});v.setPointerCapture(e.pointerId)}
+ function start(e){if(e.target.closest('button,a'))return;if(e.button!==0&&e.button!==1)return;if(!pointers.size)dragged=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});v.setPointerCapture(e.pointerId)}
  function move(e){const old=pointers.get(e.pointerId);if(!old)return;const next={x:e.clientX,y:e.clientY};if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];const a=Math.hypot(old.x-other.x,old.y-other.y),b=Math.hypot(next.x-other.x,next.y-other.y);const r=v.getBoundingClientRect();if(a>0)scale(cam.z*b/a,(next.x+other.x)/2-r.left,(next.y+other.y)/2-r.top);dragged=true}else if(dragged||Math.hypot(next.x-old.x,next.y-old.y)>3){dragged=true;cam.follow=false;cam.x+=next.x-old.x;cam.y+=next.y-old.y;clamp();paint()}pointers.set(e.pointerId,next)}
- function end(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(!dragged&&!pointers.size&&e.type==='pointerup'){const r=w.getBoundingClientRect();target.current={x:Math.max(20,Math.min(width-20,(e.clientX-r.left)/cam.z)),y:Math.max(32,Math.min(height-20,(e.clientY-r.top)/cam.z))};cam.follow=true;v.dispatchEvent(new Event('canvasmove'));wakeCamera()}}
+ function end(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(!dragged&&!pointers.size&&e.type==='pointerup'){const r=w.getBoundingClientRect();target.current={x:Math.max(20,Math.min(width-20,(e.clientX-r.left)/cam.z)),y:Math.max(32,Math.min(height-20,(e.clientY-r.top)/cam.z))};waypoints.current=route(pos.current,target.current,nodesRef.current,width,height);target.current=waypoints.current.shift()||null;cam.follow=true;v.dispatchEvent(new Event('canvasmove'));wakeCamera()}}
  function overview(){scale(Math.min(v.clientWidth/width,v.clientHeight/height));cam.x=(v.clientWidth-width*cam.z)/2;cam.y=(v.clientHeight-height*cam.z)/2;paint()}
  function resize(){clamp();paint();wakeCamera()}
  const buttons=[['canvas-recenter',recenter],['canvas-overview',overview],['canvas-plus',()=>scale(cam.z*1.2)],['canvas-minus',()=>scale(cam.z/1.2)]];
@@ -46,20 +53,20 @@ export default function LivingCanvas(){
  let x=stick.current.x,y=stick.current.y;
  for(const k of keys.current){x+=map[k][0];y+=map[k][1]}
  const p=pos.current;let distance=Infinity;
- if(x||y)target.current=null;
- else if(target.current){x=target.current.x-p.x;y=target.current.y-p.y;distance=Math.hypot(x,y);if(distance<1){target.current=null;x=0;y=0}}
+ if(x||y){target.current=null;waypoints.current=[];}
+ else if(target.current){x=target.current.x-p.x;y=target.current.y-p.y;distance=Math.hypot(x,y);if(distance<1){target.current=waypoints.current.shift()||null;if(target.current){x=target.current.x-p.x;y=target.current.y-p.y;distance=Math.hypot(x,y)}else{x=0;y=0}}}
  const length=Math.hypot(x,y);
  if(!length){last.current=0;setWalking(false);return}
- const step=Math.min(220*dt,distance);p.x=Math.max(20,Math.min(width-20,p.x+x/length*step));p.y=Math.max(32,Math.min(height-20,p.y+y/length*step));
+ const step=Math.min(220*dt,distance);const nx=Math.max(20,Math.min(width-20,p.x+x/length*step)),ny=Math.max(32,Math.min(height-20,p.y+y/length*step));if(!blocked(nx,p.y,nodesRef.current))p.x=nx;if(!blocked(p.x,ny,nodesRef.current))p.y=ny;const nearby=nearest(p,nodesRef.current)?.id||null;if(nearby!==nearRef.current){nearRef.current=nearby;setNear(nearby)}
  const next=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');
  if(direction.current!==next){direction.current=next;setFacing(next)}
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';
  frame.current=requestAnimationFrame(tick);
  }
  function wake(){camera.current.follow=true;viewport.current.dispatchEvent(new Event('camerawake'));if(!frame.current){last.current=0;setWalking(true);frame.current=requestAnimationFrame(tick)}}
- function down(e){const k=e.key.toLowerCase();if(!map[k]||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,textarea,button,a,[contenteditable]'))return;e.preventDefault();keys.current.add(k);target.current=null;wake()}
+ function down(e){const k=e.key.toLowerCase();if(panelRef.current||!map[k]||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,textarea,button,a,[contenteditable]'))return;e.preventDefault();keys.current.add(k);target.current=null;wake()}
  function up(e){keys.current.delete(e.key.toLowerCase())}
- function stop(){keys.current.clear();stick.current={x:0,y:0};target.current=null}
+ function stop(){keys.current.clear();stick.current={x:0,y:0};target.current=null;waypoints.current=[]}
  const el=viewport.current;
  function joystick(e){const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);stick.current={x,y};target.current=null;wake()}
  const joy=document.getElementById('canvas-joystick');
@@ -73,8 +80,8 @@ export default function LivingCanvas(){
  return <main className={styles.shell} data-theme={theme}>
  <header className={styles.hud}><strong>j6n. / canvas prototype</strong><label>Theme <select value={theme} onChange={e=>{setTheme(e.target.value);localStorage.setItem('canvas-theme',e.target.value)}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><a href="/">Portfolio</a><button id="canvas-recenter">Recenter</button><button id="canvas-overview">Overview</button><button id="canvas-minus" aria-label="Zoom out">−</button><span>{Math.round(zoom*100)}%</span><button id="canvas-plus" aria-label="Zoom in">+</button></header>
  <div className={styles.viewport} ref={viewport}><div ref={world} className={styles.world} style={{width,height}}>
- <svg className={styles.edges} width={width} height={height} aria-hidden="true"><path d={portrait?'M360 180 V2180':'M180 360 H2180'} /></svg>
- {chapters.map((name,i)=><div key={name} className={styles.node} style={{left:portrait?360:180+i*400,top:portrait?180+i*400:360}}>{name}</div>)}
+ <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
+ {chapters.map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
  <div ref={player} className={styles.player} aria-hidden="true"><svg viewBox="0 0 24 32" className={walking?styles.walk:undefined} shapeRendering="crispEdges"><rect x="4" y="1" width="16" height="17" fill="#34312f"/><rect x="6" y="7" width="12" height="10" fill="#d5ab87"/>{facing==='up'?<rect x="6" y="5" width="12" height="12" fill="#34312f"/>:<path d={facing==='left'?'M7 10h2v3H7z':facing==='right'?'M15 10h2v3h-2z':'M8 10h2v3H8z M14 10h2v3h-2z'} fill="#34312f"/>}<rect x="4" y="18" width="16" height="9" fill="#829c83"/><rect className={styles.legA} x="5" y="27" width="6" height="5" fill="#444d52"/><rect className={styles.legB} x="13" y="27" width="6" height="5" fill="#444d52"/></svg></div>
- </div></div><div className={styles.controls}>WASD / arrows · click or tap to walk</div><div id="canvas-joystick" className={styles.joystick} aria-hidden="true"><span/></div></main>
+ </div></div>{near&&!selected&&<button className={styles.prompt} onClick={()=>openNode(near)}>Explore {chapters.find(n=>n.id===near)?.title} · E</button>}{selected&&<aside className={styles.panel} aria-label="Selected destination"><button onClick={closeNode}>Close ×</button><h2>{chapters.find(n=>n.id===selected)?.title}</h2><p>Content coming in the next milestone.</p></aside>}<div className={styles.controls}>WASD / arrows · click or tap to walk</div><div id="canvas-joystick" className={styles.joystick} aria-hidden="true"><span/></div></main>
 }
