@@ -3,6 +3,7 @@ import {useEffect,useState,useRef} from 'react';
 import {layout,edges,blocked,route} from './journey';
 import {proximity} from './proximity.mjs';
 import {content} from './content';
+import Sprite from './Sprite';
 import styles from './canvas.module.css';
 export default function LivingCanvas(){
  const [theme,setTheme]=useState('system');
@@ -88,6 +89,6 @@ export default function LivingCanvas(){
  <div className={styles.viewport} ref={viewport} tabIndex={-1}><div ref={world} className={styles.world} style={{width,height}}>
  <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
  {chapters.map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
- <div ref={player} className={styles.player} aria-hidden="true"><svg viewBox="0 0 24 32" className={walking?styles.walk:undefined} shapeRendering="crispEdges"><rect x="4" y="1" width="16" height="17" fill="#34312f"/><rect x="6" y="7" width="12" height="10" fill="#d5ab87"/>{facing==='up'?<rect x="6" y="5" width="12" height="12" fill="#34312f"/>:<path d={facing==='left'?'M7 10h2v3H7z':facing==='right'?'M15 10h2v3h-2z':'M8 10h2v3H8z M14 10h2v3h-2z'} fill="#34312f"/>}<rect x="4" y="18" width="16" height="9" fill="#829c83"/><rect className={styles.legA} x="5" y="27" width="6" height="5" fill="#444d52"/><rect className={styles.legB} x="13" y="27" width="6" height="5" fill="#444d52"/></svg></div>
+ <div ref={player} className={styles.player} aria-hidden="true"><Sprite sheet="/canvas/avatar.svg" facing={facing} walking={walking}/></div>
  </div></div>{near&&!selected&&<button className={styles.prompt} onClick={()=>openNode(near)}>Explore {chapters.find(n=>n.id===near)?.title} · E</button>}{selected&&<aside ref={panelElement} tabIndex={-1} className={styles.panel} aria-labelledby="canvas-panel-title"><button onClick={()=>{closeNode();viewport.current?.focus({preventScroll:true})}}>Close ×</button><h2 id="canvas-panel-title">{content[selected].title}</h2><p>{content[selected].text}</p>{content[selected].projects?.map(([name,description,url])=><a key={name} className={styles.project} href={url}><strong>{name} ↗</strong><span>{description}</span></a>)}<div className={styles.links}>{content[selected].links?.map(([label,url])=><a key={url} href={url}>{label} ↗</a>)}</div><nav className={styles.panelNav} aria-label="Journey destinations">{chapters.filter(n=>n.id!==selected).map(n=><button key={n.id} onClick={()=>openNode(n.id)}>{n.title}</button>)}</nav></aside>}<div className={styles.controls}>WASD / arrows · click or tap to walk</div><div id="canvas-joystick" className={styles.joystick} aria-hidden="true"><span/></div></main>
 }
