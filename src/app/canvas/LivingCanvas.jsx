@@ -11,11 +11,11 @@ export default function LivingCanvas(){
  const [theme,setTheme]=useState('system');
  useEffect(()=>{setTheme(localStorage.getItem('canvas-theme')||'system')},[]);
  const viewport=useRef(null),world=useRef(null),player=useRef(null);
- const pos=useRef({x:100,y:440}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
+ const pos=useRef({x:100,y:1520}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
  const [facing,setFacing]=useState('down'),[walking,setWalking]=useState(false);
  const direction=useRef('down');
  const camera=useRef({x:0,y:0,z:1,follow:true}),cameraFrame=useRef(0);
- const cat=useRef(null),catPos=useRef({x:64,y:460});
+ const cat=useRef(null),catPos=useRef({x:64,y:1540});
  const [companion,setCompanion]=useState(false),[visited,setVisited]=useState([]);
  const companionRef=useRef(false);companionRef.current=companion;
  const [cinematic,setCinematic]=useState(false);
