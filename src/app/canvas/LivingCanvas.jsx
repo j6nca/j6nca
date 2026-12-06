@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,useRef} from 'react';
-import {layout,edges,blocked,route} from './journey';
+import {layout,edges} from './journey';
 import {proximity} from './proximity.mjs';
 import {content} from './content';
 import Props from './Props';
@@ -25,10 +25,10 @@ export default function LivingCanvas(){
  const [zoom,setZoom]=useState(1);
  const chapters=layout(portrait);
  const nodesRef=useRef(chapters);nodesRef.current=chapters;
- const waypoints=useRef([]),nearRef=useRef(null),panelRef=useRef(null);
+ const nearRef=useRef(null),panelRef=useRef(null);
  const automatic=useRef(false);
  const [near,setNear]=useState(null),[selected,setSelected]=useState(null);
- function openNode(id,auto=false){automatic.current=auto;if(!auto){target.current=null;waypoints.current=[];}panelRef.current=id;setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);window.history.replaceState(null,'','#'+id)}
+ function openNode(id,auto=false){automatic.current=auto;if(!auto){target.current=null;}panelRef.current=id;setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);window.history.replaceState(null,'','#'+id)}
  function closeNode(){if(!panelRef.current)return;panelRef.current=null;setSelected(null);window.history.replaceState(null,'',window.location.pathname+window.location.search)}
  useEffect(()=>{const sync=()=>{const id=window.location.hash.slice(1);if(Object.prototype.hasOwnProperty.call(content,id))openNode(id);else{panelRef.current=null;setSelected(null)}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
  const panelElement=useRef(null),returnFocus=useRef(null);
@@ -36,7 +36,7 @@ export default function LivingCanvas(){
  useEffect(()=>{const onKey=e=>{if(e.key==='Escape')closeNode();if(e.key.toLowerCase()==='e'&&!panelRef.current&&nearRef.current&&!e.target.closest('input,select,textarea,button,a,[contenteditable]'))openNode(nearRef.current)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[]);
  const width=portrait?720:2400,height=portrait?2400:720;
  useEffect(()=>{
- const p=pos.current; if(portrait!==previousOrientation.current){[p.x,p.y]=[p.y,p.x];previousOrientation.current=portrait}target.current=null;waypoints.current=[];const nearby=proximity(p,nodesRef.current,nearRef.current);nearRef.current=nearby;setNear(nearby);
+ const p=pos.current; if(portrait!==previousOrientation.current){[p.x,p.y]=[p.y,p.x];previousOrientation.current=portrait}target.current=null;const nearby=proximity(p,nodesRef.current,nearRef.current);nearRef.current=nearby;setNear(nearby);
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';catPos.current={x:p.x-36,y:p.y+20};if(cat.current)cat.current.style.transform='translate('+catPos.current.x+'px,'+catPos.current.y+'px)';
  },[portrait]);
  useEffect(()=>{
@@ -54,7 +54,7 @@ export default function LivingCanvas(){
  const pointers=new Map();let dragged=false;
  function start(e){if(e.target.closest('button,a'))return;if(e.button!==0&&e.button!==1)return;if(!pointers.size)dragged=false;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});v.setPointerCapture(e.pointerId)}
  function move(e){const old=pointers.get(e.pointerId);if(!old)return;const next={x:e.clientX,y:e.clientY};if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];const a=Math.hypot(old.x-other.x,old.y-other.y),b=Math.hypot(next.x-other.x,next.y-other.y);const r=v.getBoundingClientRect();if(a>0)scale(cam.z*b/a,(next.x+other.x)/2-r.left,(next.y+other.y)/2-r.top);dragged=true}else if(dragged||Math.hypot(next.x-old.x,next.y-old.y)>3){dragged=true;cam.follow=false;resetMotion();cam.x+=next.x-old.x;cam.y+=next.y-old.y;clamp();paint()}pointers.set(e.pointerId,next)}
- function end(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(!dragged&&!pointers.size&&e.type==='pointerup'){const r=w.getBoundingClientRect();target.current={x:Math.max(20,Math.min(width-20,(e.clientX-r.left)/cam.z)),y:Math.max(32,Math.min(height-20,(e.clientY-r.top)/cam.z))};waypoints.current=route(pos.current,target.current,nodesRef.current,width,height);target.current=waypoints.current.shift()||null;cam.follow=true;v.dispatchEvent(new Event('canvasmove'));wakeCamera()}}
+ function end(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(!dragged&&!pointers.size&&e.type==='pointerup'){const r=w.getBoundingClientRect();target.current={x:Math.max(20,Math.min(width-20,(e.clientX-r.left)/cam.z)),y:Math.max(32,Math.min(height-20,(e.clientY-r.top)/cam.z))};cam.follow=true;v.dispatchEvent(new Event('canvasmove'));wakeCamera()}}
  function overview(){scale(Math.min(v.clientWidth/width,v.clientHeight/height));cam.x=(v.clientWidth-width*cam.z)/2;cam.y=(v.clientHeight-height*cam.z)/2;paint()}
  function resize(){clamp();paint();wakeCamera()}
  const buttons=[['canvas-cinematic',()=>{cinematicRef.current=!cinematicRef.current;setCinematic(cinematicRef.current);resetMotion();wakeCamera()}],['canvas-recenter',recenter],['canvas-overview',overview],['canvas-plus',()=>scale(cam.z*1.2)],['canvas-minus',()=>scale(cam.z/1.2)]];
@@ -69,11 +69,11 @@ export default function LivingCanvas(){
  let x=stick.current.x,y=stick.current.y;
  for(const k of keys.current){x+=map[k][0];y+=map[k][1]}
  const p=pos.current;let distance=Infinity;
- if(x||y){target.current=null;waypoints.current=[];}
- else if(target.current){x=target.current.x-p.x;y=target.current.y-p.y;distance=Math.hypot(x,y);if(distance<1){target.current=waypoints.current.shift()||null;if(target.current){x=target.current.x-p.x;y=target.current.y-p.y;distance=Math.hypot(x,y)}else{x=0;y=0}}}
+ if(x||y){target.current=null;}
+ else if(target.current){x=target.current.x-p.x;y=target.current.y-p.y;distance=Math.hypot(x,y);if(distance<1){target.current=null;x=0;y=0}}
  const length=Math.hypot(x,y);
  if(!length){last.current=0;setWalking(false);return}
- const step=Math.min(220*dt,distance);const nx=Math.max(20,Math.min(width-20,p.x+x/length*step)),ny=Math.max(32,Math.min(height-20,p.y+y/length*step));if(!blocked(nx,p.y,nodesRef.current))p.x=nx;if(!blocked(p.x,ny,nodesRef.current))p.y=ny;const nearby=proximity(p,nodesRef.current,nearRef.current);if(nearby!==nearRef.current){nearRef.current=nearby;setNear(nearby);if(nearby)openNode(nearby,true)}
+ const step=Math.min(220*dt,distance);const nx=Math.max(20,Math.min(width-20,p.x+x/length*step)),ny=Math.max(32,Math.min(height-20,p.y+y/length*step));p.x=nx;p.y=ny;const nearby=proximity(p,nodesRef.current,nearRef.current);if(nearby!==nearRef.current){nearRef.current=nearby;setNear(nearby);if(nearby)openNode(nearby,true)}
  const next=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');
  if(direction.current!==next){direction.current=next;setFacing(next)}
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';
@@ -83,7 +83,7 @@ export default function LivingCanvas(){
  function wake(){camera.current.follow=true;viewport.current.dispatchEvent(new Event('camerawake'));if(!frame.current){last.current=0;setWalking(true);frame.current=requestAnimationFrame(tick)}}
  function down(e){const k=e.key.toLowerCase();if(!map[k]||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('input,select,textarea,[contenteditable]:not([contenteditable=false])'))return;if(k.startsWith('arrow')&&e.target.closest('button,a,[role=button],[role=link]')&&!viewport.current.contains(e.target))return;e.preventDefault();keys.current.add(k);target.current=null;wake()}
  function up(e){keys.current.delete(e.key.toLowerCase())}
- function stop(){keys.current.clear();stick.current={x:0,y:0};target.current=null;waypoints.current=[]}
+ function stop(){keys.current.clear();stick.current={x:0,y:0};target.current=null}
  const el=viewport.current;
  function joystick(e){const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);stick.current={x,y};target.current=null;wake()}
  const joy=document.getElementById('canvas-joystick');
