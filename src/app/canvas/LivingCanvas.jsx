@@ -18,11 +18,11 @@ export default function LivingCanvas(){
  const nodesRef=useRef(chapters);nodesRef.current=chapters;
  const waypoints=useRef([]),nearRef=useRef(null),panelRef=useRef(null);
  const [near,setNear]=useState(null),[selected,setSelected]=useState(null);
- function openNode(id){keys.current.clear();stick.current={x:0,y:0};target.current=null;waypoints.current=[];panelRef.current=id;setSelected(id);window.history.replaceState(null,'','#'+id)}
- function closeNode(){panelRef.current=null;setSelected(null);window.history.replaceState(null,'',window.location.pathname+window.location.search)}
+ function openNode(id){target.current=null;waypoints.current=[];panelRef.current=id;setSelected(id);window.history.replaceState(null,'','#'+id)}
+ function closeNode(){if(!panelRef.current)return;panelRef.current=null;setSelected(null);window.history.replaceState(null,'',window.location.pathname+window.location.search)}
  useEffect(()=>{const sync=()=>{const id=window.location.hash.slice(1);if(Object.prototype.hasOwnProperty.call(content,id))openNode(id);else{panelRef.current=null;setSelected(null)}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
  const panelElement=useRef(null),returnFocus=useRef(null);
- useEffect(()=>{if(selected){returnFocus.current=document.activeElement;panelElement.current?.focus()}else{returnFocus.current?.focus();returnFocus.current=null}},[selected]);
+ useEffect(()=>{if(selected){if(!returnFocus.current)returnFocus.current=document.activeElement;panelElement.current?.focus({preventScroll:true})}else{const previous=returnFocus.current;returnFocus.current=null;if(previous?.isConnected)previous.focus({preventScroll:true});else viewport.current?.focus({preventScroll:true})}},[selected]);
  useEffect(()=>{const onKey=e=>{if(e.key==='Escape')closeNode();if(e.key.toLowerCase()==='e'&&!panelRef.current&&nearRef.current&&!e.target.closest('input,select,textarea,button,a,[contenteditable]'))openNode(nearRef.current)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[]);
  const width=portrait?720:2400,height=portrait?2400:720;
  useEffect(()=>{
@@ -68,7 +68,7 @@ export default function LivingCanvas(){
  frame.current=requestAnimationFrame(tick);
  }
  function wake(){camera.current.follow=true;viewport.current.dispatchEvent(new Event('camerawake'));if(!frame.current){last.current=0;setWalking(true);frame.current=requestAnimationFrame(tick)}}
- function down(e){const k=e.key.toLowerCase();if(panelRef.current||!map[k]||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,select,textarea,button,a,[contenteditable]'))return;e.preventDefault();keys.current.add(k);target.current=null;wake()}
+ function down(e){const k=e.key.toLowerCase();if(!map[k]||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('input,select,textarea,[contenteditable]:not([contenteditable=false])'))return;if(k.startsWith('arrow')&&e.target.closest('button,a,[role=button],[role=link]')&&!viewport.current.contains(e.target))return;e.preventDefault();keys.current.add(k);target.current=null;wake()}
  function up(e){keys.current.delete(e.key.toLowerCase())}
  function stop(){keys.current.clear();stick.current={x:0,y:0};target.current=null;waypoints.current=[]}
  const el=viewport.current;
@@ -83,7 +83,7 @@ export default function LivingCanvas(){
  },[width,height]);
  return <main className={styles.shell} data-theme={theme}>
  <header className={styles.hud}><strong>j6n.</strong><label>Explore <select aria-label="Jump to destination" value={selected||""} onChange={e=>e.target.value?openNode(e.target.value):closeNode()}><option value="">Choose destination</option>{chapters.map(n=><option key={n.id} value={n.id}>{n.title}</option>)}</select></label><label>Theme <select value={theme} onChange={e=>{setTheme(e.target.value);localStorage.setItem('canvas-theme',e.target.value)}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><a href="/">Portfolio</a><button id="canvas-recenter">Recenter</button><button id="canvas-overview">Overview</button><button id="canvas-minus" aria-label="Zoom out">−</button><span>{Math.round(zoom*100)}%</span><button id="canvas-plus" aria-label="Zoom in">+</button></header>
- <div className={styles.viewport} ref={viewport}><div ref={world} className={styles.world} style={{width,height}}>
+ <div className={styles.viewport} ref={viewport} tabIndex={-1}><div ref={world} className={styles.world} style={{width,height}}>
  <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
  {chapters.map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
  <div ref={player} className={styles.player} aria-hidden="true"><svg viewBox="0 0 24 32" className={walking?styles.walk:undefined} shapeRendering="crispEdges"><rect x="4" y="1" width="16" height="17" fill="#34312f"/><rect x="6" y="7" width="12" height="10" fill="#d5ab87"/>{facing==='up'?<rect x="6" y="5" width="12" height="12" fill="#34312f"/>:<path d={facing==='left'?'M7 10h2v3H7z':facing==='right'?'M15 10h2v3h-2z':'M8 10h2v3H8z M14 10h2v3h-2z'} fill="#34312f"/>}<rect x="4" y="18" width="16" height="9" fill="#829c83"/><rect className={styles.legA} x="5" y="27" width="6" height="5" fill="#444d52"/><rect className={styles.legB} x="13" y="27" width="6" height="5" fill="#444d52"/></svg></div>
