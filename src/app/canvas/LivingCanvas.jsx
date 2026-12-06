@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useState,useRef} from 'react';
-import {layout,edges,blocked,nearest,route} from './journey';
+import {layout,edges,blocked,route} from './journey';
+import {proximity} from './proximity.mjs';
 import {content} from './content';
 import styles from './canvas.module.css';
 export default function LivingCanvas(){
@@ -17,16 +18,17 @@ export default function LivingCanvas(){
  const chapters=layout(portrait);
  const nodesRef=useRef(chapters);nodesRef.current=chapters;
  const waypoints=useRef([]),nearRef=useRef(null),panelRef=useRef(null);
+ const automatic=useRef(false);
  const [near,setNear]=useState(null),[selected,setSelected]=useState(null);
- function openNode(id){target.current=null;waypoints.current=[];panelRef.current=id;setSelected(id);window.history.replaceState(null,'','#'+id)}
+ function openNode(id,auto=false){automatic.current=auto;if(!auto){target.current=null;waypoints.current=[];}panelRef.current=id;setSelected(id);window.history.replaceState(null,'','#'+id)}
  function closeNode(){if(!panelRef.current)return;panelRef.current=null;setSelected(null);window.history.replaceState(null,'',window.location.pathname+window.location.search)}
  useEffect(()=>{const sync=()=>{const id=window.location.hash.slice(1);if(Object.prototype.hasOwnProperty.call(content,id))openNode(id);else{panelRef.current=null;setSelected(null)}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
  const panelElement=useRef(null),returnFocus=useRef(null);
- useEffect(()=>{if(selected){if(!returnFocus.current)returnFocus.current=document.activeElement;panelElement.current?.focus({preventScroll:true})}else{const previous=returnFocus.current;returnFocus.current=null;if(previous?.isConnected)previous.focus({preventScroll:true});else viewport.current?.focus({preventScroll:true})}},[selected]);
+ useEffect(()=>{if(selected){if(automatic.current)return;if(!returnFocus.current)returnFocus.current=document.activeElement;panelElement.current?.focus({preventScroll:true})}else{const previous=returnFocus.current;returnFocus.current=null;if(previous?.isConnected)previous.focus({preventScroll:true});else if(panelElement.current?.contains(document.activeElement))viewport.current?.focus({preventScroll:true})}},[selected]);
  useEffect(()=>{const onKey=e=>{if(e.key==='Escape')closeNode();if(e.key.toLowerCase()==='e'&&!panelRef.current&&nearRef.current&&!e.target.closest('input,select,textarea,button,a,[contenteditable]'))openNode(nearRef.current)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[]);
  const width=portrait?720:2400,height=portrait?2400:720;
  useEffect(()=>{
- const p=pos.current; if(portrait!==previousOrientation.current){[p.x,p.y]=[p.y,p.x];previousOrientation.current=portrait}target.current=null;waypoints.current=[];nearRef.current=null;setNear(null);
+ const p=pos.current; if(portrait!==previousOrientation.current){[p.x,p.y]=[p.y,p.x];previousOrientation.current=portrait}target.current=null;waypoints.current=[];const nearby=proximity(p,nodesRef.current,nearRef.current);nearRef.current=nearby;setNear(nearby);
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';
  },[portrait]);
  useEffect(()=>{
@@ -61,7 +63,7 @@ export default function LivingCanvas(){
  else if(target.current){x=target.current.x-p.x;y=target.current.y-p.y;distance=Math.hypot(x,y);if(distance<1){target.current=waypoints.current.shift()||null;if(target.current){x=target.current.x-p.x;y=target.current.y-p.y;distance=Math.hypot(x,y)}else{x=0;y=0}}}
  const length=Math.hypot(x,y);
  if(!length){last.current=0;setWalking(false);return}
- const step=Math.min(220*dt,distance);const nx=Math.max(20,Math.min(width-20,p.x+x/length*step)),ny=Math.max(32,Math.min(height-20,p.y+y/length*step));if(!blocked(nx,p.y,nodesRef.current))p.x=nx;if(!blocked(p.x,ny,nodesRef.current))p.y=ny;const nearby=nearest(p,nodesRef.current)?.id||null;if(nearby!==nearRef.current){nearRef.current=nearby;setNear(nearby)}
+ const step=Math.min(220*dt,distance);const nx=Math.max(20,Math.min(width-20,p.x+x/length*step)),ny=Math.max(32,Math.min(height-20,p.y+y/length*step));if(!blocked(nx,p.y,nodesRef.current))p.x=nx;if(!blocked(p.x,ny,nodesRef.current))p.y=ny;const nearby=proximity(p,nodesRef.current,nearRef.current);if(nearby!==nearRef.current){nearRef.current=nearby;setNear(nearby);if(nearby)openNode(nearby,true)}
  const next=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');
  if(direction.current!==next){direction.current=next;setFacing(next)}
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';
@@ -87,5 +89,5 @@ export default function LivingCanvas(){
  <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
  {chapters.map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
  <div ref={player} className={styles.player} aria-hidden="true"><svg viewBox="0 0 24 32" className={walking?styles.walk:undefined} shapeRendering="crispEdges"><rect x="4" y="1" width="16" height="17" fill="#34312f"/><rect x="6" y="7" width="12" height="10" fill="#d5ab87"/>{facing==='up'?<rect x="6" y="5" width="12" height="12" fill="#34312f"/>:<path d={facing==='left'?'M7 10h2v3H7z':facing==='right'?'M15 10h2v3h-2z':'M8 10h2v3H8z M14 10h2v3h-2z'} fill="#34312f"/>}<rect x="4" y="18" width="16" height="9" fill="#829c83"/><rect className={styles.legA} x="5" y="27" width="6" height="5" fill="#444d52"/><rect className={styles.legB} x="13" y="27" width="6" height="5" fill="#444d52"/></svg></div>
- </div></div>{near&&!selected&&<button className={styles.prompt} onClick={()=>openNode(near)}>Explore {chapters.find(n=>n.id===near)?.title} · E</button>}{selected&&<aside ref={panelElement} tabIndex={-1} className={styles.panel} aria-labelledby="canvas-panel-title"><button onClick={closeNode}>Close ×</button><h2 id="canvas-panel-title">{content[selected].title}</h2><p>{content[selected].text}</p>{content[selected].projects?.map(([name,description,url])=><a key={name} className={styles.project} href={url}><strong>{name} ↗</strong><span>{description}</span></a>)}<div className={styles.links}>{content[selected].links?.map(([label,url])=><a key={url} href={url}>{label} ↗</a>)}</div><nav className={styles.panelNav} aria-label="Journey destinations">{chapters.filter(n=>n.id!==selected).map(n=><button key={n.id} onClick={()=>openNode(n.id)}>{n.title}</button>)}</nav></aside>}<div className={styles.controls}>WASD / arrows · click or tap to walk</div><div id="canvas-joystick" className={styles.joystick} aria-hidden="true"><span/></div></main>
+ </div></div>{near&&!selected&&<button className={styles.prompt} onClick={()=>openNode(near)}>Explore {chapters.find(n=>n.id===near)?.title} · E</button>}{selected&&<aside ref={panelElement} tabIndex={-1} className={styles.panel} aria-labelledby="canvas-panel-title"><button onClick={()=>{closeNode();viewport.current?.focus({preventScroll:true})}}>Close ×</button><h2 id="canvas-panel-title">{content[selected].title}</h2><p>{content[selected].text}</p>{content[selected].projects?.map(([name,description,url])=><a key={name} className={styles.project} href={url}><strong>{name} ↗</strong><span>{description}</span></a>)}<div className={styles.links}>{content[selected].links?.map(([label,url])=><a key={url} href={url}>{label} ↗</a>)}</div><nav className={styles.panelNav} aria-label="Journey destinations">{chapters.filter(n=>n.id!==selected).map(n=><button key={n.id} onClick={()=>openNode(n.id)}>{n.title}</button>)}</nav></aside>}<div className={styles.controls}>WASD / arrows · click or tap to walk</div><div id="canvas-joystick" className={styles.joystick} aria-hidden="true"><span/></div></main>
 }
