@@ -56,3 +56,5 @@
 @media(prefers-reduced-motion:reduce){.edges path:not([data-visited=true]){animation:none}}
 
 .node{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
+
+.joystick span{transform:translate(var(--joy-x,0px),var(--joy-y,0px));transition:transform .14s ease-out}.joystick[data-active=true]{opacity:1}.joystick[data-active=true] span{transition:none}@media(prefers-reduced-motion:reduce){.joystick span{transition:none}}

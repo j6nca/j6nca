@@ -11,11 +11,11 @@ export default function LivingCanvas(){
  const [theme,setTheme]=useState('system');
  useEffect(()=>{setTheme(localStorage.getItem('canvas-theme')||'system')},[]);
  const viewport=useRef(null),world=useRef(null),player=useRef(null);
- const pos=useRef({x:100,y:440}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
+ const pos=useRef({x:100,y:1520}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
  const [facing,setFacing]=useState('down'),[walking,setWalking]=useState(false);
  const direction=useRef('down');
  const camera=useRef({x:0,y:0,z:1,follow:true}),cameraFrame=useRef(0);
- const cat=useRef(null),catPos=useRef({x:64,y:460});
+ const cat=useRef(null),catPos=useRef({x:64,y:1540});
  const [companion,setCompanion]=useState(false),[visited,setVisited]=useState([]);
  const companionRef=useRef(false);companionRef.current=companion;
  const [cinematic,setCinematic]=useState(false);
@@ -81,16 +81,16 @@ export default function LivingCanvas(){
  function wake(){camera.current.follow=true;viewport.current.dispatchEvent(new Event('camerawake'));if(!frame.current){last.current=0;setWalking(true);frame.current=requestAnimationFrame(tick)}}
  function down(e){const k=e.key.toLowerCase();if(!Object.prototype.hasOwnProperty.call(map,k)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('input,select,textarea,[contenteditable]:not([contenteditable=false])'))return;if(k.startsWith('arrow')&&e.target.closest('button,a,[role=button],[role=link]')&&!viewport.current.contains(e.target))return;e.preventDefault();keys.current.add(k);target.current=null;wake()}
  function up(e){if(keys.current.delete(e.key.toLowerCase())&&keys.current.size&&!frame.current)wake()}
- function stop(){keys.current.clear();stick.current={x:0,y:0};target.current=null}
+ function stop(){keys.current.clear();joyUp();target.current=null}
  const el=viewport.current;
- function joystick(e){const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);stick.current={x,y};target.current=null;wake()}
+ function joystick(e){const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const magnitude=Math.max(1,Math.hypot(x,y));stick.current={x:x/magnitude,y:y/magnitude};const travel=Math.max(0,(r.width-34)/2-3);joy.style.setProperty('--joy-x',stick.current.x*travel+'px');joy.style.setProperty('--joy-y',stick.current.y*travel+'px');joy.dataset.active='true';target.current=null;wake()}
  const joy=document.getElementById('canvas-joystick');
  function joyDown(e){e.currentTarget.setPointerCapture(e.pointerId);joystick(e)}
  function joyMove(e){if(e.currentTarget.hasPointerCapture(e.pointerId))joystick(e)}
- function joyUp(){stick.current={x:0,y:0}}
+ function joyUp(){stick.current={x:0,y:0};joy.style.setProperty('--joy-x','0px');joy.style.setProperty('--joy-y','0px');joy.dataset.active='false'}
  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);el.addEventListener('canvasmove',wake);
- joy.addEventListener('pointerdown',joyDown);joy.addEventListener('pointermove',joyMove);joy.addEventListener('lostpointercapture',joyUp);joy.addEventListener('pointercancel',joyUp);
- return()=>{cancelAnimationFrame(frame.current);frame.current=0;stop();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',stop);el.removeEventListener('canvasmove',wake);joy.removeEventListener('pointerdown',joyDown);joy.removeEventListener('pointermove',joyMove);joy.removeEventListener('lostpointercapture',joyUp);joy.removeEventListener('pointercancel',joyUp)}
+ joy.addEventListener('pointerdown',joyDown);joy.addEventListener('pointermove',joyMove);joy.addEventListener('lostpointercapture',joyUp);joy.addEventListener('pointercancel',joyUp);joy.addEventListener('pointerup',joyUp);
+ return()=>{cancelAnimationFrame(frame.current);frame.current=0;stop();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',stop);el.removeEventListener('canvasmove',wake);joy.removeEventListener('pointerdown',joyDown);joy.removeEventListener('pointermove',joyMove);joy.removeEventListener('lostpointercapture',joyUp);joy.removeEventListener('pointercancel',joyUp);joy.removeEventListener('pointerup',joyUp)}
  },[width,height]);
  const ordered=chapters;
  const selectedIndex=ordered.findIndex(n=>n.id===selected);
