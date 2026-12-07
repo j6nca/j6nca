@@ -49,6 +49,7 @@ export default function CoffeeStation({nodes,active}){
  <path stroke="#927b68" d="M-46 28 C-65 65 -100 45 -84 65 S-25 77 -12 55"/>
  <path stroke="#687e83" d="M46 28 C65 52 92 37 83 60 S18 86 -5 55"/>
  <rect x="-19" y="52" width="30" height="9" rx="2" fill="#50575b" stroke="none"/><path d="M-13 56h4 M-3 56h4 M5 56h3" stroke="#c4c9c5"/>
- <path stroke="#81808e" d="M11 57 C36 57 34 88 62 76 S92 62 104 80"/>
+ <path stroke="#81808e" d="M10 57 C36 57 34 88 62 76 S92 62 104 80"/>
+ <rect x="96" y="73" width="16" height="14" rx="2" fill="#62696b" stroke="none"/><rect x="100" y="77" width="8" height="6" rx="1" fill="#343b40" stroke="none"/><path d="M102 79h4v2h-4z" fill="#a4a9aa" stroke="none"/>
  </g></svg>{positions.map(n=><div key={n.id} className={styles.coffeeProp} data-machine={n.id} data-active={active===n.id} style={{left:n.x,top:n.y}}>{n.id==='grinder'?<Grinder/>:<Espresso/>}</div>)}</>;
 }
