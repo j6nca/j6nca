@@ -1,6 +1,7 @@
 import resume from '../resume/resume.json';
 
 export const content={
+ contributions:{title:'GitHub contributions',text:'A year of building, experimenting and contributing.',contributions:true,links:[['View GitHub profile','https://github.com/j6nca']]},
  start:{title:'Welcome',text:'Explore my little corner of the internet. Walk through the canvas or jump directly to any destination.'},
  about:{title:"Hello, I'm Jonathan.",text:"I'm a site reliability engineer based in Toronto who enjoys building reliable systems, useful tools, and the occasional unexpected thing."},
  career:{title:'Engineering',text:'Most days I work on infrastructure, observability, and developer experience.',links:[['View résumé','/resume']]},
