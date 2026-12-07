@@ -79,8 +79,8 @@
 
 .deskHit{position:absolute;width:144px;height:126px;transform:translate(-50%,-50%);border:0;background:transparent;cursor:pointer;padding:0}
 
-.coffeeProp{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:64px;height:64px}
-.coffeeProp[data-machine=grinder]{width:48px}
+.coffeeProp{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:80px;height:80px}
+.coffeeProp[data-machine=grinder]{width:60px}
 .coffeeProp svg{display:block;width:100%;height:100%}
 .coffeeGrounds,.groundPile,.espressoStream,.espressoCrema{opacity:0}
 .coffeeProp[data-active=true] .coffeeGrounds,.coffeeProp[data-active=true] .groundPile,.coffeeProp[data-active=true] .espressoStream,.coffeeProp[data-active=true] .espressoCrema{opacity:1}
@@ -89,3 +89,12 @@
 @keyframes groundsFall{from{transform:translateY(0);opacity:1}to{transform:translateY(9px);opacity:.3}}
 @keyframes espressoPour{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.65)}}
 @media(prefers-reduced-motion:reduce){.coffeeProp[data-active=true] .coffeeGrounds rect,.coffeeProp[data-active=true] .espressoStream{animation:none}}
+
+.powerWires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:var(--ink);stroke-opacity:.24;stroke-width:2;stroke-linejoin:round}
+.rackLamp{position:absolute;width:24px;height:48px;transform:translate(-50%,-50%);pointer-events:none}
+.rackLamp svg{position:relative;width:100%;height:100%;display:block}
+.lampGlass{fill:#77746b;transition:fill .22s ease}
+.rackLamp[data-lit=true] .lampGlass{fill:#ffe0a0}
+.lampGlow{position:absolute;width:112px;height:112px;left:50%;top:25%;transform:translate(-50%,-50%);background:radial-gradient(circle,#ffc76b55 0%,#ffc76b22 38%,transparent 70%);opacity:0;transition:opacity .25s ease}
+.rackLamp[data-lit=true] .lampGlow{opacity:1}
+@media(prefers-reduced-motion:reduce){.lampGlass,.lampGlow{transition:none}}

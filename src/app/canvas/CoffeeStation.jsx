@@ -2,10 +2,11 @@ import styles from './canvas.module.css';
 
 export function coffeePositions(nodes){
  const about=nodes.find(n=>n.id==='hello-world');
- return [{id:'grinder',x:about.x-82,y:about.y-112},{id:'espresso',x:about.x+82,y:about.y-112}];
+ return [{id:'grinder',x:about.x-46,y:about.y-100},{id:'espresso',x:about.x+46,y:about.y-100}];
 }
 export function coffeeNearby(p,nodes){
- return coffeePositions(nodes).find(n=>Math.hypot(p.x-n.x,p.y-n.y)<65)?.id||null;
+ const nearest=coffeePositions(nodes).map(n=>({...n,d:Math.hypot(p.x-n.x,p.y-n.y)})).sort((a,b)=>a.d-b.d)[0];
+ return nearest.d<65?nearest.id:null;
 }
 function Grinder(){return <svg viewBox="0 0 48 64" shapeRendering="crispEdges" aria-hidden="true">
  <path d="M4 60h40v3H4z" fill="#34383b" opacity=".2"/>
