@@ -44,7 +44,7 @@ export default function LivingCanvas(){
  useEffect(()=>{
  const v=viewport.current,w=world.current,cam=camera.current;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
- cam.z=window.matchMedia('(orientation: portrait), (pointer: coarse)').matches?1:1.35;
+ cam.z=window.matchMedia('(orientation: portrait), (pointer: coarse)').matches?1.15:1.65;
  function paint(){v.style.setProperty('--grid-size',24*cam.z+'px');v.style.setProperty('--grid-x',cam.x+'px');v.style.setProperty('--grid-y',cam.y+'px');w.style.transform='translate('+cam.x+'px,'+cam.y+'px) scale('+cam.z+')'}
  let sample=null,velocity={x:0,y:0};
  function resetMotion(){sample=null;velocity={x:0,y:0}}
