@@ -80,10 +80,18 @@ export const chapters = [
     "cross": 1440
   },
   {
+    "id": "writing",
+    "title": "Blog",
+    "axis": 1380,
+    "cross": 1620,
+    "branch": true,
+    "parent": "projects"
+  },
+  {
     "id": "homelab",
     "title": "Homelab",
     "axis": 1380,
-    "cross": 1620,
+    "cross": 1800,
     "branch": true,
     "parent": "projects"
   },
@@ -91,7 +99,7 @@ export const chapters = [
     "id": "seaglass",
     "title": "Seaglass",
     "axis": 1380,
-    "cross": 1800,
+    "cross": 1980,
     "branch": true,
     "parent": "projects"
   },
@@ -99,7 +107,7 @@ export const chapters = [
     "id": "nebula-md",
     "title": "Nebula MD",
     "axis": 1380,
-    "cross": 1980,
+    "cross": 2160,
     "branch": true,
     "parent": "projects"
   },
@@ -107,7 +115,7 @@ export const chapters = [
     "id": "kube-cats",
     "title": "Kube Cats",
     "axis": 1380,
-    "cross": 2160,
+    "cross": 2340,
     "branch": true,
     "parent": "projects"
   },
@@ -118,20 +126,14 @@ export const chapters = [
     "cross": 1440
   },
   {
-    "id": "writing",
-    "title": "Writing",
-    "axis": 2180,
-    "cross": 1440
-  },
-  {
     "id": "contact",
     "title": "Contact",
-    "axis": 2580,
+    "axis": 2180,
     "cross": 1440
   }
 ];
-export const edges = [["start","about"],["about","career"],["career","projects"],["projects","life"],["life","writing"],["writing","contact"],["career","work-stackadapt"],["work-stackadapt","work-tempo"],["work-tempo","work-timeplay"],["work-timeplay","work-cryptonumerics"],["work-cryptonumerics","work-via-rail"],["work-via-rail","work-td"],["work-td","work-rave"],["projects","homelab"],["homelab","seaglass"],["seaglass","nebula-md"],["nebula-md","kube-cats"]];
-export const worldWidth=2800,worldHeight=2400;
+export const edges = [["start","about"],["about","career"],["career","projects"],["projects","life"],["life","contact"],["career","work-stackadapt"],["work-stackadapt","work-tempo"],["work-tempo","work-timeplay"],["work-timeplay","work-cryptonumerics"],["work-cryptonumerics","work-via-rail"],["work-via-rail","work-td"],["work-td","work-rave"],["projects","writing"],["writing","homelab"],["homelab","seaglass"],["seaglass","nebula-md"],["nebula-md","kube-cats"]];
+export const worldWidth=2400,worldHeight=2580;
 export const mobileSpine=360;
 export const desktopSpine=1440;
 export function layout(mobile=false){return chapters.map(n=>({...n,x:n.axis,y:mobile?mobileSpine+Math.abs(n.cross-desktopSpine):n.cross}));}
