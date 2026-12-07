@@ -1,7 +1,7 @@
 import styles from './canvas.module.css';
 
 export function coffeePositions(nodes){
- const about=nodes.find(n=>n.id==='about');
+ const about=nodes.find(n=>n.id==='hello-world');
  return [{id:'grinder',x:about.x-82,y:about.y-112},{id:'espresso',x:about.x+82,y:about.y-112}];
 }
 export function coffeeNearby(p,nodes){
