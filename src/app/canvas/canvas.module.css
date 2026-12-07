@@ -79,8 +79,8 @@
 
 .deskHit{position:absolute;width:144px;height:126px;transform:translate(-50%,-50%);border:0;background:transparent;cursor:pointer;padding:0}
 
-.coffeeProp{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:64px;height:64px}
-.coffeeProp[data-machine=grinder]{width:48px}
+.coffeeProp{position:absolute;transform:translate(-50%,-50%);pointer-events:none;width:80px;height:80px}
+.coffeeProp[data-machine=grinder]{width:60px}
 .coffeeProp svg{display:block;width:100%;height:100%}
 .coffeeGrounds,.groundPile,.espressoStream,.espressoCrema{opacity:0}
 .coffeeProp[data-active=true] .coffeeGrounds,.coffeeProp[data-active=true] .groundPile,.coffeeProp[data-active=true] .espressoStream,.coffeeProp[data-active=true] .espressoCrema{opacity:1}
