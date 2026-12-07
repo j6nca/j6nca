@@ -1,11 +1,7 @@
-import contributions from '../data/contributions.json';
 import styles from './canvas.module.css';
-const colors=['#26352f','#356347','#48945b','#6bc77a','#a0ed9b'];
-const weeks=contributions.weeks.slice(-53);
-const paths=colors.map((_,level)=>weeks.flatMap((week,x)=>week.days.filter(day=>day.level===level).map(day=>'M'+x+' '+new Date(day.date+'T00:00:00Z').getUTCDay()+'h.78v.78h-.78z')).join(' '));
 export default function Props({nodes}){
- const a=nodes.find(n=>n.id==='career'),b=nodes.find(n=>n.id==='projects');
- return <svg className={styles.desk} style={{left:(a.x+b.x)/2,top:a.y-92}} viewBox="0 0 96 84" shapeRendering="crispEdges" aria-hidden="true">
+ const desk=nodes.find(n=>n.id==='contributions');
+ return <svg className={styles.desk} style={{left:desk.x,top:desk.y-85}} viewBox="0 0 96 84" shapeRendering="crispEdges" aria-hidden="true">
  <path d="M12 68h72v3H12z" fill="#293238" opacity=".12"/>
  <path d="M15 43h7v23h-7z M74 43h7v23h-7z" fill="#45494b"/>
  <path d="M17 47h3v15h-3z M76 47h3v15h-3z" fill="#777d7d"/>
@@ -13,9 +9,7 @@ export default function Props({nodes}){
  <path d="M5 36h86v7H5z" fill="#93613f"/><path d="M5 36h86v3H5z" fill="#d2a16c"/><path d="M12 40h32v1H12z M56 40h28v1H56z" fill="#b58051"/>
  <path d="M18 5h60v24H18z" fill="#30363b"/><path d="M20 7h56v19H20z" fill="#172722"/>
  <path d="M22 9h17v1H22z M22 22h12v1H22z" fill="#719582"/>
- <g transform="translate(22 13)" shapeRendering="geometricPrecision">
- {paths.map((d,i)=><path key={i} d={d} fill={colors[i]}/>)}
- </g>
+ <path d="M22 13h20v7H22z M46 13h27v2H46z M46 17h18v2H46z" fill="#48945b"/>
  <path d="M45 29h6v5h8v2H37v-2h8z" fill="#343b40"/>
  <path d="M25 32h28v4H25z" fill="#333a40"/><path d="M27 33h24v1H27z M29 35h20v1H29z" fill="#c2c7c2"/>
  <path d="M61 31h5v5h-5z" fill="#343b40"/><path d="M63 31h1v2h-1z" fill="#b6b9b5"/>
