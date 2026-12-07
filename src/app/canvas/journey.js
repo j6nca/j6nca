@@ -7,7 +7,7 @@ export const chapters = [
   },
   {
     "id": "career",
-    "title": "Career",
+    "title": "Work",
     "axis": 980,
     "cross": 1440
   },

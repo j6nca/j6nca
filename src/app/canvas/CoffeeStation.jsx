@@ -1,8 +1,10 @@
 import styles from './canvas.module.css';
 
 export function coffeePositions(nodes){
- const about=nodes.find(n=>n.id==='hello-world');
- return [{id:'grinder',x:about.x-46,y:about.y-100},{id:'espresso',x:about.x+46,y:about.y-100}];
+ const hello=nodes.find(n=>n.id==='hello-world');
+ const work=nodes.find(n=>n.id==='career');
+ const x=(hello.x+work.x)/2,y=hello.y-100;
+ return [{id:'grinder',x:x-46,y},{id:'espresso',x:x+46,y}];
 }
 export function coffeeNearby(p,nodes){
  const nearest=coffeePositions(nodes).map(n=>({...n,d:Math.hypot(p.x-n.x,p.y-n.y)})).sort((a,b)=>a.d-b.d)[0];
