@@ -75,3 +75,5 @@
 
 .desk{width:288px;height:252px}
 .contributionGraph{margin:12px 0 16px}.contributionGraph svg{display:block;width:100%;height:auto;margin:12px 0}.contributionLegend{display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:11px}.contributionLegend span{width:10px;height:10px;border-radius:2px}
+
+.player .seatedAvatar{width:48px;height:48px;left:-24px;top:-48px;animation:seatSettle .15s ease-out}@keyframes seatSettle{from{transform:translateY(-6px)}to{transform:translateY(0)}}@media(prefers-reduced-motion:reduce){.player .seatedAvatar{animation:none}}
