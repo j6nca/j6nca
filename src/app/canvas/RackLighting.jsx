@@ -39,10 +39,10 @@ export default function RackLighting({nodes,active}){
  const rack=nodes.find(n=>n.id==='contributions');
  const lights=lamps(nodes);
  if(!rack)return null;
- const rackX=rack.x+112,rackY=rack.y+60;
+ const rackX=rack.x+112,rackY=rack.y+51;
  return <>
  <svg className={styles.powerWires} aria-hidden="true">
- {lights.map((n,i)=>{const sx=rackX-22+i*44/Math.max(1,lights.length-1),sy=rackY-5+(i%2)*3,ex=n.x,ey=n.y+24,dx=ex-sx,sag=85+(i%5)*27;return <path key={n.id} stroke={n.wire} d={'M'+sx+' '+sy+' C'+(sx+(-1)**i*38)+' '+(sy+sag)+' '+(sx+dx*.18)+' '+(ey+sag)+' '+(sx+dx*.38)+' '+(ey+sag*.65)+' S'+(ex+(-1)**i*70)+' '+(ey+sag)+' '+ex+' '+ey}/>;})}
+ {lights.map((n,i)=>{const sx=rackX-22+i*44/Math.max(1,lights.length-1),sy=rackY-5+(i%2)*3,ex=n.x,ey=n.y+19,dx=ex-sx,sag=85+(i%5)*27;return <path key={n.id} stroke={n.wire} d={'M'+sx+' '+sy+' C'+(sx+(-1)**i*38)+' '+(sy+sag)+' '+(sx+dx*.18)+' '+(ey+sag)+' '+(sx+dx*.38)+' '+(ey+sag*.65)+' S'+(ex+(-1)**i*70)+' '+(ey+sag)+' '+ex+' '+ey}/>;})}
  </svg>
  {lights.map(n=><div key={n.id} className={styles.rackLamp} data-lit={active.split(' ').includes(n.id)} style={{left:n.x,top:n.y,'--lamp-color':n.shade}} aria-hidden="true">
  <div className={styles.lampGlow}/><Lamp type={n.type}/>
