@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,useRef} from 'react';
-import {layout,edges,worldWidth,worldHeight} from './journey';
+import {layout,edges,worldWidth,worldHeight,mobileSpine,desktopSpine} from './journey';
 import {proximity} from './proximity.mjs';
 import {content} from './content';
 import Props from './Props';
@@ -9,6 +9,9 @@ import {ease,cameraAxis,bounds} from './camera.mjs';
 import styles from './canvas.module.css';
 export default function LivingCanvas(){
  const [theme,setTheme]=useState('system');
+ const [mobile,setMobile]=useState(false);
+ const previousMobile=useRef(false);
+ useEffect(()=>{const mq=window.matchMedia('(orientation: portrait), (pointer: coarse)');const sync=()=>setMobile(mq.matches);sync();mq.addEventListener('change',sync);return()=>mq.removeEventListener('change',sync)},[]);
  useEffect(()=>{setTheme(localStorage.getItem('canvas-theme')||'system')},[]);
  const viewport=useRef(null),world=useRef(null),player=useRef(null);
  const pos=useRef({x:100,y:1520}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
@@ -21,7 +24,7 @@ export default function LivingCanvas(){
  const [cinematic,setCinematic]=useState(false);
  const cinematicRef=useRef(false);
  const [zoom,setZoom]=useState(1);
- const chapters=layout();
+ const chapters=layout(mobile);
  const nodesRef=useRef(chapters);nodesRef.current=chapters;
  const nearRef=useRef(null),panelRef=useRef(null);
  const automatic=useRef(false);
@@ -34,9 +37,9 @@ export default function LivingCanvas(){
  useEffect(()=>{const onKey=e=>{if(e.key==='Escape')closeNode();if(e.key.toLowerCase()==='e'&&!panelRef.current&&nearRef.current&&!e.target.closest('input,select,textarea,button,a,[contenteditable]'))openNode(nearRef.current)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[]);
  const width=worldWidth,height=worldHeight;
  useEffect(()=>{
- const p=pos.current; target.current=null;const nearby=proximity(p,nodesRef.current,nearRef.current);nearRef.current=nearby;setNear(nearby);
+ const p=pos.current;if(previousMobile.current!==mobile){const oldSpine=previousMobile.current?mobileSpine:desktopSpine,newSpine=mobile?mobileSpine:desktopSpine;const offset=p.y-oldSpine;const careerSide=Math.abs(p.x-980)<Math.abs(p.x-1380);p.y=Math.max(32,Math.min(height-20,newSpine+(mobile?Math.abs(offset):careerSide?-Math.abs(offset):offset)));previousMobile.current=mobile;} target.current=null;const nearby=proximity(p,nodesRef.current,nearRef.current);nearRef.current=nearby;setNear(nearby);
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';catPos.current={x:p.x-36,y:p.y+20};if(cat.current)cat.current.style.transform='translate('+catPos.current.x+'px,'+catPos.current.y+'px)';
- },[]);
+ },[mobile,height]);
  useEffect(()=>{
  const v=viewport.current,w=world.current,cam=camera.current;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -59,7 +62,7 @@ export default function LivingCanvas(){
  buttons.forEach(([id,fn])=>document.getElementById(id).addEventListener('click',fn));
  v.addEventListener('wheel',wheel,{passive:false});v.addEventListener('pointerdown',start);v.addEventListener('pointermove',move);v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);v.addEventListener('lostpointercapture',end);v.addEventListener('camerawake',wakeCamera);window.addEventListener('resize',resize);recenter();
  return()=>{cancelAnimationFrame(cameraFrame.current);cameraFrame.current=0;buttons.forEach(([id,fn])=>document.getElementById(id)?.removeEventListener('click',fn));v.removeEventListener('wheel',wheel);v.removeEventListener('pointerdown',start);v.removeEventListener('pointermove',move);v.removeEventListener('pointerup',end);v.removeEventListener('pointercancel',end);v.removeEventListener('lostpointercapture',end);v.removeEventListener('camerawake',wakeCamera);window.removeEventListener('resize',resize)}
- },[width,height]);
+ },[width,height,mobile]);
  useEffect(()=>{
  const map={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowleft:[-1,0],arrowdown:[0,1],arrowright:[1,0]};
  function tick(t){
