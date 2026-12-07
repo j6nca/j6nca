@@ -6,7 +6,7 @@ export const content={
  career:{title:'Engineering',text:'Most days I work on infrastructure, observability, and developer experience.',links:[['View résumé','/resume']]},
  homelab:{title:'Homelab',text:'A place to experiment with Kubernetes, self-hosting and observability.',links:[['Explore the cluster repository','https://github.com/j6nca/homelab-cluster']]},
  projects:{title:"Things I've built.",text:'Explore the branches for individual open-source tools and experiments.',links:[['More on GitHub','https://github.com/j6nca']]},
- writing:{title:'Notes from the field.',text:'Thoughts on engineering, building things, and whatever else catches my curiosity.',links:[['Read the blog','https://blog.j6n.ca']]},
+ writing:{title:'Blog',text:'Thoughts on engineering, building things, and whatever else catches my curiosity.',links:[['Read the blog','https://blog.j6n.ca']]},
  life:{title:'Outside of work',text:'Curiosity is the common thread. I enjoy espresso, guitar, keyboards, games, cooking and experimenting with my homelab.'},
  contact:{title:"Let's connect.",text:'Find me around the web.',links:[['Email','mailto:me@j6n.ca'],['GitHub','https://github.com/j6nca'],['LinkedIn','https://linkedin.com/in/j6n']]},
 "work-stackadapt":{"title":"StackAdapt","text":"Senior DevOps Engineer (Observability and Internal Services) · 2024–Present","links":[["View résumé","/resume"]]},
