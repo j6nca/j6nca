@@ -58,3 +58,5 @@
 .node{white-space:normal;line-height:1.2;overflow-wrap:anywhere}
 
 .joystick span{transform:translate(var(--joy-x,0px),var(--joy-y,0px));transition:transform .14s ease-out}.joystick[data-active=true]{opacity:1}.joystick[data-active=true] span{transition:none}@media(prefers-reduced-motion:reduce){.joystick span{transition:none}}
+
+.cardTags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}.cardTags span{font-size:11px;border:1px solid var(--grid);border-radius:5px;padding:4px 8px}.cardHighlights h3{font-size:14px;margin:12px 0 8px}.cardHighlights ul{padding-left:20px;margin:0 0 16px}.cardHighlights li{font-size:13px;line-height:1.5;margin-bottom:8px}.cardMedia{margin:0 0 16px}.cardMedia img,.cardMedia video{display:block;width:100%;max-height:220px;object-fit:contain;border-radius:8px;background:var(--grid)}.cardMedia[data-expanded=true] img,.cardMedia[data-expanded=true] video{max-height:none}.cardMedia figcaption{font-size:12px;margin:6px 0}.mediaActions{display:flex;gap:8px;flex-wrap:wrap}.mediaActions button{min-height:44px;font-size:12px}
