@@ -1,7 +1,7 @@
 import styles from './canvas.module.css';
 export default function Props({nodes}){
  const desk=nodes.find(n=>n.id==='contributions');
- return <svg className={styles.desk} style={{left:desk.x,top:desk.y-85}} viewBox="0 0 96 84" shapeRendering="crispEdges" aria-hidden="true">
+ return <svg className={styles.desk} style={{left:desk.x,top:desk.y}} viewBox="0 0 96 84" shapeRendering="crispEdges" aria-hidden="true">
  <path d="M12 68h72v3H12z" fill="#293238" opacity=".12"/>
  <path d="M15 43h7v23h-7z M74 43h7v23h-7z" fill="#45494b"/>
  <path d="M17 47h3v15h-3z M76 47h3v15h-3z" fill="#777d7d"/>
