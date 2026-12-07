@@ -48,7 +48,7 @@
 @keyframes topPanelEnter{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.panel{animation:none}}
 
-.readLink{font-size:12px;white-space:nowrap}.shell :focus-visible{outline:2px solid var(--ink);outline-offset:3px}.viewport:focus-visible{outline-offset:-3px}.panelNav button:disabled{opacity:.5}@media(pointer:coarse){.readLink{min-height:44px;display:flex;align-items:center}}
+.readLink{font-size:12px;white-space:nowrap}.shell :focus-visible{outline:2px solid var(--ink);outline-offset:3px}.shell .viewport:focus-visible{outline:none}.shell:has(.viewport:focus-visible) .controls{outline:2px solid var(--ink);outline-offset:3px}.panelNav button:disabled{opacity:.5}@media(pointer:coarse){.readLink{min-height:44px;display:flex;align-items:center}}
 
 /* Paths are authored source → destination; negative offset advances dashes along them. */
 .edges path:not([data-visited=true]){animation:connectorFlow 1.2s linear infinite}
