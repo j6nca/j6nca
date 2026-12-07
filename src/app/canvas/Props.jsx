@@ -2,8 +2,8 @@ import styles from './canvas.module.css';
 export default function Props({nodes}){
  const desk=nodes.find(n=>n.id==='contributions');
  return <><svg className={styles.powerWires} aria-hidden="true"><g transform={'translate('+desk.x+' '+desk.y+')'}>
- {['#927b68','#687e83','#81808e','#788778','#8b7769'].map((color,i)=><path key={color} stroke={color} d={'M'+(-25+i*12)+' -18 C'+(-38+i*9)+' 12 '+(-65+i*13)+' 44 '+(-35+i*8)+' 57 S'+(47+i*8)+' '+(81+i*3)+' '+(96+i*7)+' 52'}/>)}
- <path stroke="#687e83" d="M-38 -12 C-78 -18 -91 22 -67 38 S-46 55 -59 65"/>
+ {['#927b68','#687e83','#81808e','#788778','#8b7769'].map((color,i)=><path key={color} stroke={color} d={'M'+(-25+i*12)+' -18 C'+(-38+i*9)+' 12 '+(-65+i*13)+' 44 '+(-35+i*8)+' 57 S'+(47+i*8)+' '+(81+i*3)+' '+(96+i*7)+' 48'}/>)}
+ <path stroke="#687e83" d="M-38 -12 C-78 -18 -91 22 -67 38 S-46 55 -44 36"/>
  </g></svg><svg className={styles.desk} style={{left:desk.x,top:desk.y}} viewBox="0 0 96 84" shapeRendering="crispEdges" aria-hidden="true">
  <path d="M12 68h72v3H12z" fill="#293238" opacity=".12"/>
  <path d="M15 43h7v23h-7z M74 43h7v23h-7z" fill="#45494b"/>
