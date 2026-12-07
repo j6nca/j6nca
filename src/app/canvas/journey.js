@@ -116,7 +116,7 @@ export const chapters = [
   },
   {
     "id": "life",
-    "title": "Life",
+    "title": "Hobbies",
     "axis": 1780,
     "cross": 1440
   },
