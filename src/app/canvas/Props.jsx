@@ -1,7 +1,7 @@
 import styles from './canvas.module.css';
 export default function Props({nodes}){
  const desk=nodes.find(n=>n.id==='contributions');
- return <svg className={styles.desk} style={{left:desk.x,top:desk.y}} viewBox="0 0 96 84" shapeRendering="crispEdges" aria-hidden="true">
+ return <><svg className={styles.desk} style={{left:desk.x,top:desk.y}} viewBox="0 0 96 84" shapeRendering="crispEdges" aria-hidden="true">
  <path d="M12 68h72v3H12z" fill="#293238" opacity=".12"/>
  <path d="M15 43h7v23h-7z M74 43h7v23h-7z" fill="#45494b"/>
  <path d="M17 47h3v15h-3z M76 47h3v15h-3z" fill="#777d7d"/>
@@ -28,4 +28,18 @@ export default function Props({nodes}){
  <path d="M10 22h16v2H10z" fill="#777d7e"/>
  </g>
  </svg>
+ <svg className={styles.desk} style={{left:desk.x+112,top:desk.y,width:60,height:126}} viewBox="0 0 40 84" shapeRendering="crispEdges" aria-hidden="true">
+ <path d="M2 81h36v2H2z" fill="#293238" opacity=".15"/>
+ <path d="M3 2h34v76H3z" fill="#292e33"/>
+ <path d="M5 4h30v3H5z M5 7h2v69H5z M33 7h2v69h-2z" fill="#666e74"/>
+ <path d="M8 8h24v68H8z" fill="#181d21"/>
+ {Array.from({length:8},(_,i)=><g key={i} transform={'translate(0 '+(9+i*8)+')'}>
+ <path d="M8 0h24v7H8z" fill={i%2?'#424a50':'#50585e'}/>
+ <path d="M9 1h22v1H9z" fill="#717a80"/>
+ {Array.from({length:5},(_,j)=><rect key={j} x={10+j*2} y="3" width="1" height="3" fill="#22282d"/>)}
+ <path d="M22 3h4v2h-4z" fill="#242b30"/>
+ <rect x="28" y="3" width="2" height="2" fill={i===2?'#77a8cb':'#82c78d'}/>
+ </g>)}
+ <path d="M4 78h5v3H4z M31 78h5v3h-5z" fill="#353b40"/>
+ </svg></>
 }
