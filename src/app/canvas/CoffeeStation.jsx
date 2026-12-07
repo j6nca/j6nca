@@ -43,5 +43,12 @@ function Espresso(){return <svg viewBox="0 0 64 64" shapeRendering="crispEdges" 
  <path className={styles.espressoCrema} d="M26 43h13v1H26z" fill="#b77a43"/>
  </svg>}
 export default function CoffeeStation({nodes,active}){
- return coffeePositions(nodes).map(n=><div key={n.id} className={styles.coffeeProp} data-machine={n.id} data-active={active===n.id} style={{left:n.x,top:n.y}}>{n.id==='grinder'?<Grinder/>:<Espresso/>}</div>);
+ const positions=coffeePositions(nodes);
+ const x=(positions[0].x+positions[1].x)/2,y=positions[0].y;
+ return <><svg className={styles.powerWires} aria-hidden="true"><g transform={'translate('+x+' '+y+')'}>
+ <path stroke="#927b68" d="M-46 28 C-65 65 -100 45 -84 65 S-25 77 -12 55"/>
+ <path stroke="#687e83" d="M46 28 C65 52 92 37 83 60 S18 86 -5 55"/>
+ <rect x="-19" y="52" width="30" height="9" rx="2" fill="#50575b" stroke="none"/><path d="M-13 56h4 M-3 56h4 M5 56h3" stroke="#c4c9c5"/>
+ <path stroke="#81808e" d="M11 57 C36 57 34 88 62 76 S92 62 104 80"/>
+ </g></svg>{positions.map(n=><div key={n.id} className={styles.coffeeProp} data-machine={n.id} data-active={active===n.id} style={{left:n.x,top:n.y}}>{n.id==='grinder'?<Grinder/>:<Espresso/>}</div>)}</>;
 }
