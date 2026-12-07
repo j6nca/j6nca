@@ -1,3 +1,5 @@
+import resume from '../resume/resume.json';
+
 export const content={
  start:{title:'Welcome',text:'Explore my little corner of the internet. Walk through the canvas or jump directly to any destination.'},
  about:{title:"Hello, I'm Jonathan.",text:"I'm a site reliability engineer based in Toronto who enjoys building reliable systems, useful tools, and the occasional unexpected thing."},
@@ -18,3 +20,107 @@ export const content={
 "nebula-md":{"title":"Nebula MD","text":"A connected space for ideas, notes, and discovery.","links":[["GitHub","https://github.com/thanoslabs/nebula-md"]]},
 "kube-cats":{"title":"Kube Cats","text":"A playful way to see what is happening inside a cluster.","links":[["GitHub","https://github.com/j6nca/kube-cats"]]}
 };
+
+const expanded = {
+  "homelab": {
+    "tags": [
+      "Kubernetes",
+      "Talos",
+      "Flux",
+      "GitOps"
+    ],
+    "details": [
+      "My home cluster is a practical environment for learning Kubernetes and experimenting with self-hosted infrastructure."
+    ],
+    "highlights": [
+      "Declarative deployments with Flux",
+      "Secret management and persistent storage",
+      "Self-hosted media and home automation"
+    ]
+  },
+  "seaglass": {
+    "tags": [
+      "Go",
+      "Kubernetes",
+      "TUI"
+    ],
+    "details": [
+      "A keyboard-driven interface for exploring live Kubernetes resources without constantly switching between kubectl commands."
+    ],
+    "highlights": [
+      "Fuzzy command palette and resource navigation",
+      "Live resource tables, YAML and object details",
+      "Pod logs, interactive shells and port forwarding",
+      "Workload scaling and rollout management"
+    ]
+  },
+  "nebula-md": {
+    "tags": [
+      "Go",
+      "Obsidian",
+      "Static sites"
+    ],
+    "details": [
+      "A static-site generator for publishing my Obsidian vault as a connected website."
+    ],
+    "highlights": [
+      "Graph views and linked notes",
+      "Header parsing and light/dark themes",
+      "Reusable GitHub Actions deployment workflow"
+    ],
+    "links": [
+      [
+        "GitHub",
+        "https://github.com/thanoslabs/nebula-md"
+      ],
+      [
+        "Documentation",
+        "https://thanoslabs.github.io/nebula-md/"
+      ]
+    ]
+  },
+  "kube-cats": {
+    "tags": [
+      "Kubernetes",
+      "Go",
+      "Pixel art"
+    ],
+    "details": [
+      "A playful, read-only cluster visualization that represents Kubernetes workloads with pixel cats. Built for fun rather than as a replacement for monitoring."
+    ],
+    "highlights": [
+      "Randomized cat appearances",
+      "Health and resource-pressure animations",
+      "Configurable visualization"
+    ],
+    "links": [
+      [
+        "GitHub",
+        "https://github.com/j6nca/kube-cats"
+      ],
+      [
+        "Documentation",
+        "https://j6nca.github.io/kube-cats/"
+      ]
+    ]
+  },
+  "career": {
+    "tags": [
+      "Site reliability",
+      "Observability",
+      "Developer experience"
+    ],
+    "details": [
+      "My work spans infrastructure reliability, internal tooling, deployment automation and helping engineering teams operate their services. Explore the career branch for individual roles."
+    ]
+  },
+  "life": {
+    "details": [
+      "Outside of work, I enjoy experimenting with open-source software, keyboards, games and my homelab. Espresso, guitar and cooking are other ways I like to spend my time."
+    ]
+  }
+};
+for(const [id,fields] of Object.entries(expanded)) Object.assign(content[id],fields);
+const employers={'work-stackadapt':'StackAdapt','work-tempo':'Tempo Software','work-timeplay':'TimePlay (now Stream6ix)','work-cryptonumerics':'Cryptonumerics (now Snowflake)','work-via-rail':'VIA Rail Canada','work-td':'TD Bank','work-rave':'Rave'};
+function date(value){if(!value||value.toLowerCase()==='present')return 'Present';const [year,month]=value.split('-');return month?new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(Number(year),Number(month)-1,1))):year;}
+for(const [id,name] of Object.entries(employers)){const job=resume.work.find(j=>j.name===name);if(!job)continue;Object.assign(content[id],{text:job.position,details:[date(job.startDate)+' – '+date(job.endDate)],highlights:job.highlights||[],highlightsTitle:'Selected accomplishments'});}
