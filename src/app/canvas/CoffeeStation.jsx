@@ -1,8 +1,8 @@
 import styles from './canvas.module.css';
 
 export function coffeePositions(nodes){
- const life=nodes.find(n=>n.id==='life');
- return [{id:'grinder',x:life.x-82,y:life.y-112},{id:'espresso',x:life.x+82,y:life.y-112}];
+ const about=nodes.find(n=>n.id==='about');
+ return [{id:'grinder',x:about.x-82,y:about.y-112},{id:'espresso',x:about.x+82,y:about.y-112}];
 }
 export function coffeeNearby(p,nodes){
  return coffeePositions(nodes).find(n=>Math.hypot(p.x-n.x,p.y-n.y)<65)?.id||null;
