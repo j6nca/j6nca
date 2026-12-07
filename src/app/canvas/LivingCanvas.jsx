@@ -3,6 +3,7 @@ import {useEffect,useState,useRef} from 'react';
 import {layout,edges,worldWidth,worldHeight,mobileSpine,desktopSpine} from './journey';
 import {proximity} from './proximity.mjs';
 import {content} from './content';
+import CoffeeStation,{coffeeNearby} from './CoffeeStation';
 import Props from './Props';
 import CatArt from './CatArt';
 import CardBody from './CardBody';
@@ -27,16 +28,17 @@ export default function LivingCanvas(){
  const nodesRef=useRef(chapters);nodesRef.current=chapters;
  const nearRef=useRef(null),panelRef=useRef(null);
  const automatic=useRef(false),moved=useRef(false);
+ const [coffeeActive,setCoffeeActive]=useState(null);
  const [near,setNear]=useState(null),[selected,setSelected]=useState(null);
  function openNode(id,auto=false){automatic.current=auto;if(!auto){target.current=null;}panelRef.current=id;setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);window.history.replaceState(null,'','#'+id)}
  function closeNode(){if(!panelRef.current)return;if(panelElement.current?.contains(document.activeElement))viewport.current?.focus({preventScroll:true});panelRef.current=null;setSelected(null);window.history.replaceState(null,'',window.location.pathname+window.location.search)}
- useEffect(()=>{const sync=()=>{const raw=window.location.hash.slice(1);const id=raw==='resume'?'career':raw;if(Object.prototype.hasOwnProperty.call(content,id))openNode(id);else{panelRef.current=null;setSelected(null)}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
+ useEffect(()=>{const sync=()=>{const raw=window.location.hash.slice(1);const id=raw==='resume'?'career':raw==='start'||raw==='about'?'hello-world':raw;if(Object.prototype.hasOwnProperty.call(content,id))openNode(id);else{panelRef.current=null;setSelected(null)}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
  const panelElement=useRef(null),returnFocus=useRef(null);
  useEffect(()=>{if(selected){if(automatic.current)return;if(!returnFocus.current)returnFocus.current=document.activeElement;panelElement.current?.focus({preventScroll:true})}else{const previous=returnFocus.current;returnFocus.current=null;if(previous?.isConnected)previous.focus({preventScroll:true});else if(panelElement.current?.contains(document.activeElement))viewport.current?.focus({preventScroll:true})}},[selected]);
  useEffect(()=>{const onKey=e=>{if(e.key==='Escape')closeNode();if(e.key.toLowerCase()==='e'&&!panelRef.current&&nearRef.current&&!e.target.closest('input,select,textarea,button,a,[contenteditable]'))openNode(nearRef.current)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[]);
  const width=worldWidth,height=worldHeight;
  useEffect(()=>{
- const p=pos.current;if(previousMobile.current!==mobile){const oldSpine=previousMobile.current?mobileSpine:desktopSpine,newSpine=mobile?mobileSpine:desktopSpine;const offset=p.y-oldSpine;const careerSide=Math.abs(p.x-980)<Math.abs(p.x-1380);p.y=Math.max(32,Math.min(height-20,newSpine+(mobile?Math.abs(offset):careerSide?-Math.abs(offset):offset)));previousMobile.current=mobile;} target.current=null;const nearby=proximity(p,nodesRef.current,nearRef.current);nearRef.current=nearby;setNear(nearby);
+ const p=pos.current;if(previousMobile.current!==mobile){const oldSpine=previousMobile.current?mobileSpine:desktopSpine,newSpine=mobile?mobileSpine:desktopSpine;const offset=p.y-oldSpine;const careerSide=Math.abs(p.x-980)<Math.abs(p.x-1380);p.y=Math.max(32,Math.min(height-20,newSpine+(mobile?Math.abs(offset):careerSide?-Math.abs(offset):offset)));previousMobile.current=mobile;} target.current=null;setCoffeeActive(coffeeNearby(p,nodesRef.current));const nearby=proximity(p,nodesRef.current,nearRef.current);nearRef.current=nearby;setNear(nearby);
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';catPos.current={x:p.x-36,y:p.y+20};if(cat.current)cat.current.style.transform='translate('+catPos.current.x+'px,'+catPos.current.y+'px)';
  },[mobile,height]);
  useEffect(()=>{
@@ -72,7 +74,7 @@ export default function LivingCanvas(){
  else if(target.current){x=target.current.x-p.x;y=target.current.y-p.y;distance=Math.hypot(x,y);if(distance<1){target.current=null;x=0;y=0}}
  const length=Math.hypot(x,y);
  if(!length){last.current=0;setWalking(false);if(cat.current)cat.current.dataset.walking='false';if(moved.current){moved.current=false;const nearby=proximity(p,nodesRef.current,null);nearRef.current=nearby;setNear(nearby);if(nearby&&!panelRef.current)openNode(nearby,true)}return}
- const step=Math.min(220*dt,distance);const nx=Math.max(20,Math.min(width-20,p.x+x/length*step)),ny=Math.max(32,Math.min(height-20,p.y+y/length*step));if(nx!==p.x||ny!==p.y){moved.current=true;if(panelRef.current)closeNode()}p.x=nx;p.y=ny;const nearby=proximity(p,nodesRef.current,nearRef.current);if(nearby!==nearRef.current){nearRef.current=nearby;setNear(nearby)}
+ const step=Math.min(220*dt,distance);const nx=Math.max(20,Math.min(width-20,p.x+x/length*step)),ny=Math.max(32,Math.min(height-20,p.y+y/length*step));if(nx!==p.x||ny!==p.y){moved.current=true;if(panelRef.current)closeNode()}p.x=nx;p.y=ny;setCoffeeActive(coffeeNearby(p,nodesRef.current));const nearby=proximity(p,nodesRef.current,nearRef.current);if(nearby!==nearRef.current){nearRef.current=nearby;setNear(nearby)}
  const next=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');
  if(direction.current!==next){direction.current=next;setFacing(next)}
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';
@@ -97,10 +99,10 @@ export default function LivingCanvas(){
  const selectedIndex=ordered.findIndex(n=>n.id===selected);
  const previous=ordered[selectedIndex-1],next=ordered[selectedIndex+1];
  return <main className={styles.shell} data-theme={theme}>
- <header className={styles.hud}><strong>j6n.</strong><a className={styles.readLink} href="/portfolio">Read portfolio</a></header>
+ <header className={styles.hud}><strong>j6n.</strong></header>
  <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label="Interactive portfolio canvas. Use arrow keys or WASD to move, or select a destination."><div ref={world} className={styles.world} style={{width,height}}>
  <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} data-visited={visited.includes(a)&&visited.includes(b)} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
- <Props nodes={chapters} portrait={false} near={near}/>{chapters.filter(n=>n.prop).map(n=><button key={n.id} className={styles.deskHit} style={{left:n.x,top:n.y}} aria-label={n.title} onClick={()=>openNode(n.id)}/>)}
+ <CoffeeStation nodes={chapters} active={coffeeActive}/><Props nodes={chapters} portrait={false} near={near}/>{chapters.filter(n=>n.prop).map(n=><button key={n.id} className={styles.deskHit} style={{left:n.x,top:n.y}} aria-label={n.title} onClick={()=>openNode(n.id)}/>)}
  {chapters.filter(n=>!n.prop).map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} data-visited={visited.includes(n.id)} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
  <div ref={cat} className={styles.cat} style={{transform:'translate('+catPos.current.x+'px,'+catPos.current.y+'px)'}} aria-hidden="true"><CatArt/></div>
  <div ref={player} className={styles.player} aria-hidden="true"><Sprite sheet="/canvas/avatar.svg" facing={facing} walking={walking}/></div>
