@@ -97,7 +97,7 @@ export default function LivingCanvas(){
  const selectedIndex=ordered.findIndex(n=>n.id===selected);
  const previous=ordered[selectedIndex-1],next=ordered[selectedIndex+1];
  return <main className={styles.shell} data-theme={theme}>
- <header className={styles.hud}><strong>j6n.</strong><a className={styles.readLink} href="/portfolio">Read portfolio</a></header>
+ <header className={styles.hud}><strong>j6n.</strong></header>
  <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label="Interactive portfolio canvas. Use arrow keys or WASD to move, or select a destination."><div ref={world} className={styles.world} style={{width,height}}>
  <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} data-visited={visited.includes(a)&&visited.includes(b)} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
  <Props nodes={chapters} portrait={false} near={near}/>{chapters.filter(n=>n.prop).map(n=><button key={n.id} className={styles.deskHit} style={{left:n.x,top:n.y}} aria-label={n.title} onClick={()=>openNode(n.id)}/>)}
