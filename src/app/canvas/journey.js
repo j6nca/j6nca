@@ -132,4 +132,6 @@ export const chapters = [
 ];
 export const edges = [["start","about"],["about","career"],["career","projects"],["projects","life"],["life","writing"],["writing","contact"],["career","work-stackadapt"],["work-stackadapt","work-tempo"],["work-tempo","work-timeplay"],["work-timeplay","work-cryptonumerics"],["work-cryptonumerics","work-via-rail"],["work-via-rail","work-td"],["work-td","work-rave"],["projects","homelab"],["homelab","seaglass"],["seaglass","nebula-md"],["nebula-md","kube-cats"]];
 export const worldWidth=2800,worldHeight=2400;
-export function layout(){return chapters.map(n=>({...n,x:n.axis,y:n.cross}));}
+export const mobileSpine=360;
+export const desktopSpine=1440;
+export function layout(mobile=false){return chapters.map(n=>({...n,x:n.axis,y:mobile?mobileSpine+Math.abs(n.cross-desktopSpine):n.cross}));}
