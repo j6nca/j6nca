@@ -19,13 +19,10 @@ export default function LivingCanvas(){
  const pos=useRef({x:100,y:1520}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
  const [facing,setFacing]=useState('down'),[walking,setWalking]=useState(false);
  const direction=useRef('down');
- const camera=useRef({x:0,y:0,z:1,follow:true}),cameraFrame=useRef(0);
+ const camera=useRef({x:0,y:0,z:1.35,follow:true}),cameraFrame=useRef(0);
  const cat=useRef(null),catPos=useRef({x:64,y:1540});
- const [companion,setCompanion]=useState(false),[visited,setVisited]=useState([]);
- const companionRef=useRef(false);companionRef.current=companion;
- const [cinematic,setCinematic]=useState(false);
+ const [visited,setVisited]=useState([]);
  const cinematicRef=useRef(false);
- const [zoom,setZoom]=useState(1);
  const chapters=layout(mobile);
  const nodesRef=useRef(chapters);nodesRef.current=chapters;
  const nearRef=useRef(null),panelRef=useRef(null);
@@ -45,6 +42,7 @@ export default function LivingCanvas(){
  useEffect(()=>{
  const v=viewport.current,w=world.current,cam=camera.current;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ cam.z=window.matchMedia('(orientation: portrait), (pointer: coarse)').matches?1:1.35;
  function paint(){w.style.transform='translate('+cam.x+'px,'+cam.y+'px) scale('+cam.z+')'}
  let sample=null,velocity={x:0,y:0};
  function resetMotion(){sample=null;velocity={x:0,y:0}}
@@ -52,18 +50,15 @@ export default function LivingCanvas(){
  function follow(t){cameraFrame.current=0;if(!cam.follow){resetMotion();return}const p=pos.current;if(cinematicRef.current&&!reduced.matches){const dt=sample?Math.max(.001,Math.min(.05,(t-sample.t)/1000)):1/60;const a=ease(9,dt);velocity.x+=((sample?(p.x-sample.x)/dt:0)-velocity.x)*a;velocity.y+=((sample?(p.y-sample.y)/dt:0)-velocity.y)*a;sample={x:p.x,y:p.y,t};const ox=cam.x,oy=cam.y;cam.x=cameraAxis(cam.x,p.x,velocity.x,v.clientWidth,cam.z,dt);cam.y=cameraAxis(cam.y,p.y,velocity.y,v.clientHeight,cam.z,dt);clamp();paint();if(frame.current||Math.abs(velocity.x)+Math.abs(velocity.y)>.15||Math.abs(cam.x-ox)+Math.abs(cam.y-oy)>.1)cameraFrame.current=requestAnimationFrame(follow);else resetMotion();return}resetMotion();const sx=p.x*cam.z+cam.x,sy=p.y*cam.z+cam.y;const dx=sx<v.clientWidth*.35?v.clientWidth*.35-sx:sx>v.clientWidth*.65?v.clientWidth*.65-sx:0;const dy=sy<v.clientHeight*.35?v.clientHeight*.35-sy:sy>v.clientHeight*.65?v.clientHeight*.65-sy:0;const oldX=cam.x,oldY=cam.y;const factor=reduced.matches?1:.2;cam.x+=Math.abs(dx)<1?dx:dx*factor;cam.y+=Math.abs(dy)<1?dy:dy*factor;clamp();paint();if(frame.current||Math.abs(cam.x-oldX)+Math.abs(cam.y-oldY)>.1)cameraFrame.current=requestAnimationFrame(follow)}
  function wakeCamera(){if(!cameraFrame.current)cameraFrame.current=requestAnimationFrame(follow)}
  function recenter(){resetMotion();cam.follow=true;cam.x=v.clientWidth/2-pos.current.x*cam.z;cam.y=v.clientHeight/2-pos.current.y*cam.z;clamp();paint();wakeCamera()}
- function scale(z,x=v.clientWidth/2,y=v.clientHeight/2){resetMotion();z=Math.max(.12,Math.min(2,z));cam.x=x-(x-cam.x)*z/cam.z;cam.y=y-(y-cam.y)*z/cam.z;cam.z=z;cam.follow=false;clamp();paint();setZoom(z)}
+ function scale(z,x=v.clientWidth/2,y=v.clientHeight/2){resetMotion();z=Math.max(.12,Math.min(2,z));cam.x=x-(x-cam.x)*z/cam.z;cam.y=y-(y-cam.y)*z/cam.z;cam.z=z;cam.follow=false;clamp();paint()}
  function wheel(e){e.preventDefault();const r=v.getBoundingClientRect();scale(cam.z*Math.exp(-e.deltaY*.001),e.clientX-r.left,e.clientY-r.top)}
  const pointers=new Map();let dragged=false,travel=0;
  function start(e){if(e.target.closest('button,a'))return;if(e.button!==0&&e.button!==1)return;if(!pointers.size){dragged=false;travel=0}else dragged=true;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});v.setPointerCapture(e.pointerId)}
  function move(e){const old=pointers.get(e.pointerId);if(!old)return;const next={x:e.clientX,y:e.clientY};travel+=Math.hypot(next.x-old.x,next.y-old.y);if(pointers.size===2){const other=[...pointers.entries()].find(([id])=>id!==e.pointerId)[1];const a=Math.hypot(old.x-other.x,old.y-other.y),b=Math.hypot(next.x-other.x,next.y-other.y);const r=v.getBoundingClientRect();if(a>0)scale(cam.z*b/a,(next.x+other.x)/2-r.left,(next.y+other.y)/2-r.top);dragged=true}else if(dragged||travel>6){dragged=true;cam.follow=false;resetMotion();cam.x+=next.x-old.x;cam.y+=next.y-old.y;clamp();paint()}pointers.set(e.pointerId,next)}
  function end(e){if(!pointers.has(e.pointerId))return;pointers.delete(e.pointerId);if(!dragged&&!pointers.size&&e.type==='pointerup'){const r=w.getBoundingClientRect();target.current={x:Math.max(20,Math.min(width-20,(e.clientX-r.left)/cam.z)),y:Math.max(32,Math.min(height-20,(e.clientY-r.top)/cam.z))};cam.follow=true;v.dispatchEvent(new Event('canvasmove'));wakeCamera()}}
- function overview(){scale(Math.min(v.clientWidth/width,v.clientHeight/height));cam.x=(v.clientWidth-width*cam.z)/2;cam.y=(v.clientHeight-height*cam.z)/2;paint()}
  function resize(){clamp();paint();wakeCamera()}
- const buttons=[['canvas-cinematic',()=>{cinematicRef.current=!cinematicRef.current;setCinematic(cinematicRef.current);resetMotion();wakeCamera()}],['canvas-recenter',recenter],['canvas-overview',overview],['canvas-plus',()=>scale(cam.z*1.2)],['canvas-minus',()=>scale(cam.z/1.2)]];
- buttons.forEach(([id,fn])=>document.getElementById(id).addEventListener('click',fn));
  v.addEventListener('wheel',wheel,{passive:false});v.addEventListener('pointerdown',start);v.addEventListener('pointermove',move);v.addEventListener('pointerup',end);v.addEventListener('pointercancel',end);v.addEventListener('lostpointercapture',end);v.addEventListener('camerawake',wakeCamera);window.addEventListener('resize',resize);recenter();
- return()=>{cancelAnimationFrame(cameraFrame.current);cameraFrame.current=0;buttons.forEach(([id,fn])=>document.getElementById(id)?.removeEventListener('click',fn));v.removeEventListener('wheel',wheel);v.removeEventListener('pointerdown',start);v.removeEventListener('pointermove',move);v.removeEventListener('pointerup',end);v.removeEventListener('pointercancel',end);v.removeEventListener('lostpointercapture',end);v.removeEventListener('camerawake',wakeCamera);window.removeEventListener('resize',resize)}
+ return()=>{cancelAnimationFrame(cameraFrame.current);cameraFrame.current=0;v.removeEventListener('wheel',wheel);v.removeEventListener('pointerdown',start);v.removeEventListener('pointermove',move);v.removeEventListener('pointerup',end);v.removeEventListener('pointercancel',end);v.removeEventListener('lostpointercapture',end);v.removeEventListener('camerawake',wakeCamera);window.removeEventListener('resize',resize)}
  },[width,height,mobile]);
  useEffect(()=>{
  const map={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowleft:[-1,0],arrowdown:[0,1],arrowright:[1,0]};
@@ -80,7 +75,7 @@ export default function LivingCanvas(){
  const next=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');
  if(direction.current!==next){direction.current=next;setFacing(next)}
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';
- if(companionRef.current&&cat.current){const q=catPos.current,dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);cat.current.dataset.walking=String(d>44&&dt>0);if(d>44){const s=Math.min(d-44,260*dt);q.x+=dx/d*s;q.y+=dy/d*s;if(Math.abs(dx)>1)cat.current.dataset.right=String(dx>0);}cat.current.style.transform='translate('+q.x+'px,'+q.y+'px)';}
+ if(cat.current){const q=catPos.current,dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);cat.current.dataset.walking=String(d>44&&dt>0);if(d>44){const s=Math.min(d-44,260*dt);q.x+=dx/d*s;q.y+=dy/d*s;if(Math.abs(dx)>1)cat.current.dataset.right=String(dx>0);}cat.current.style.transform='translate('+q.x+'px,'+q.y+'px)';}
  frame.current=requestAnimationFrame(tick);
  }
  function wake(){camera.current.follow=true;viewport.current.dispatchEvent(new Event('camerawake'));if(!frame.current){last.current=0;setWalking(true);frame.current=requestAnimationFrame(tick)}}
@@ -101,12 +96,12 @@ export default function LivingCanvas(){
  const selectedIndex=ordered.findIndex(n=>n.id===selected);
  const previous=ordered[selectedIndex-1],next=ordered[selectedIndex+1];
  return <main className={styles.shell} data-theme={theme}>
- <header className={styles.hud}><strong>j6n.</strong><a className={styles.readLink} href="/portfolio">Read portfolio</a><div className={styles.hudSettings}><label>Explore <select aria-label="Jump to destination" value={selected||""} onChange={e=>e.target.value?openNode(e.target.value):closeNode()}><option value="">Choose destination</option>{chapters.map(n=><option key={n.id} value={n.id}>{n.title}</option>)}</select></label><label>Theme <select value={theme} onChange={e=>{setTheme(e.target.value);localStorage.setItem('canvas-theme',e.target.value)}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><button aria-pressed={companion} onClick={()=>{catPos.current={x:Math.max(16,pos.current.x-36),y:Math.min(height-16,pos.current.y+20)};setCompanion(v=>!v)}}>Cat {companion?"on":"off"}</button><button id="canvas-cinematic" aria-pressed={cinematic}>Camera: {cinematic?"Cinematic":"Classic"}</button><button id="canvas-recenter">Recenter</button><button id="canvas-overview">Overview</button><button id="canvas-minus" aria-label="Zoom out">−</button><span>{Math.round(zoom*100)}%</span><button id="canvas-plus" aria-label="Zoom in">+</button></div></header>
+ <header className={styles.hud}><strong>j6n.</strong><a className={styles.readLink} href="/portfolio">Read portfolio</a></header>
  <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label="Interactive portfolio canvas. Use arrow keys or WASD to move, or select a destination."><div ref={world} className={styles.world} style={{width,height}}>
  <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} data-visited={visited.includes(a)&&visited.includes(b)} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
  <Props nodes={chapters} portrait={false} near={near}/>
  {chapters.map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} data-visited={visited.includes(n.id)} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
- <div ref={cat} className={styles.cat} hidden={!companion} style={{transform:'translate('+catPos.current.x+'px,'+catPos.current.y+'px)'}} aria-hidden="true"><CatArt/></div>
+ <div ref={cat} className={styles.cat} style={{transform:'translate('+catPos.current.x+'px,'+catPos.current.y+'px)'}} aria-hidden="true"><CatArt/></div>
  <div ref={player} className={styles.player} aria-hidden="true"><Sprite sheet="/canvas/avatar.svg" facing={facing} walking={walking}/></div>
  </div></div>{near&&!selected&&<button className={styles.prompt} onClick={()=>openNode(near)}>Explore {chapters.find(n=>n.id===near)?.title} · E</button>}{selected&&<aside ref={panelElement} tabIndex={-1} className={styles.panel} aria-labelledby="canvas-panel-title"><div className={styles.panelHeading}><h2 id="canvas-panel-title" aria-live="polite">{content[selected].title}</h2><button aria-label="Close information panel" onClick={()=>{closeNode();viewport.current?.focus({preventScroll:true})}}>×</button></div><div className={styles.panelBody} key={selected}><CardBody card={content[selected]}/></div><nav className={styles.panelNav} aria-label="Journey destinations"><button disabled={!previous} onClick={()=>previous&&openNode(previous.id)} aria-label={previous?`Previous: ${previous.title}`:"Previous destination"}>← Previous</button><span aria-label="Destination position">{selectedIndex+1} / {ordered.length}</span><button disabled={!next} onClick={()=>next&&openNode(next.id)} aria-label={next?`Next: ${next.title}`:"Next destination"}>Next →</button></nav></aside>}<div className={styles.controls}>WASD / arrows · click or tap to walk</div><div id="canvas-joystick" className={styles.joystick} aria-hidden="true"><span/></div></main>
 }
