@@ -4,6 +4,7 @@ import {layout,edges,worldWidth,worldHeight,mobileSpine,desktopSpine} from './jo
 import {proximity} from './proximity.mjs';
 import {content} from './content';
 import Props from './Props';
+import CatArt from './CatArt';
 import CardBody from './CardBody';
 import Sprite from './Sprite';
 import {ease,cameraAxis,bounds} from './camera.mjs';
@@ -74,12 +75,12 @@ export default function LivingCanvas(){
  if(x||y){target.current=null;}
  else if(target.current){x=target.current.x-p.x;y=target.current.y-p.y;distance=Math.hypot(x,y);if(distance<1){target.current=null;x=0;y=0}}
  const length=Math.hypot(x,y);
- if(!length){last.current=0;setWalking(false);return}
+ if(!length){last.current=0;setWalking(false);if(cat.current)cat.current.dataset.walking='false';return}
  const step=Math.min(220*dt,distance);const nx=Math.max(20,Math.min(width-20,p.x+x/length*step)),ny=Math.max(32,Math.min(height-20,p.y+y/length*step));p.x=nx;p.y=ny;const nearby=proximity(p,nodesRef.current,nearRef.current);if(nearby!==nearRef.current){nearRef.current=nearby;setNear(nearby);if(nearby)openNode(nearby,true)}
  const next=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');
  if(direction.current!==next){direction.current=next;setFacing(next)}
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';
- if(companionRef.current&&cat.current){const q=catPos.current,dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);if(d>44){const s=Math.min(d-44,260*dt);q.x+=dx/d*s;q.y+=dy/d*s;}cat.current.style.transform='translate('+q.x+'px,'+q.y+'px)';}
+ if(companionRef.current&&cat.current){const q=catPos.current,dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);cat.current.dataset.walking=String(d>44&&dt>0);if(d>44){const s=Math.min(d-44,260*dt);q.x+=dx/d*s;q.y+=dy/d*s;if(Math.abs(dx)>1)cat.current.dataset.right=String(dx>0);}cat.current.style.transform='translate('+q.x+'px,'+q.y+'px)';}
  frame.current=requestAnimationFrame(tick);
  }
  function wake(){camera.current.follow=true;viewport.current.dispatchEvent(new Event('camerawake'));if(!frame.current){last.current=0;setWalking(true);frame.current=requestAnimationFrame(tick)}}
@@ -105,7 +106,7 @@ export default function LivingCanvas(){
  <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} data-visited={visited.includes(a)&&visited.includes(b)} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
  <Props nodes={chapters} portrait={false} near={near}/>
  {chapters.map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} data-visited={visited.includes(n.id)} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
- <div ref={cat} className={styles.cat} hidden={!companion} style={{transform:'translate('+catPos.current.x+'px,'+catPos.current.y+'px)'}} aria-hidden="true"><svg viewBox="0 0 20 16" shapeRendering="crispEdges"><path d="M3 4V0h3v3h5V0h3v5h2v8H3z M16 9h3V5h1v7h-4z" fill="#bd906b"/><path d="M5 6h2v2H5z M10 6h2v2h-2z" fill="#37434b"/><path d="M5 13h3v3H5z M11 13h3v3h-3z" fill="#8b624a"/></svg></div>
+ <div ref={cat} className={styles.cat} hidden={!companion} style={{transform:'translate('+catPos.current.x+'px,'+catPos.current.y+'px)'}} aria-hidden="true"><CatArt/></div>
  <div ref={player} className={styles.player} aria-hidden="true"><Sprite sheet="/canvas/avatar.svg" facing={facing} walking={walking}/></div>
  </div></div>{near&&!selected&&<button className={styles.prompt} onClick={()=>openNode(near)}>Explore {chapters.find(n=>n.id===near)?.title} · E</button>}{selected&&<aside ref={panelElement} tabIndex={-1} className={styles.panel} aria-labelledby="canvas-panel-title"><div className={styles.panelHeading}><h2 id="canvas-panel-title" aria-live="polite">{content[selected].title}</h2><button aria-label="Close information panel" onClick={()=>{closeNode();viewport.current?.focus({preventScroll:true})}}>×</button></div><div className={styles.panelBody} key={selected}><CardBody card={content[selected]}/></div><nav className={styles.panelNav} aria-label="Journey destinations"><button disabled={!previous} onClick={()=>previous&&openNode(previous.id)} aria-label={previous?`Previous: ${previous.title}`:"Previous destination"}>← Previous</button><span aria-label="Destination position">{selectedIndex+1} / {ordered.length}</span><button disabled={!next} onClick={()=>next&&openNode(next.id)} aria-label={next?`Next: ${next.title}`:"Next destination"}>Next →</button></nav></aside>}<div className={styles.controls}>WASD / arrows · click or tap to walk</div><div id="canvas-joystick" className={styles.joystick} aria-hidden="true"><span/></div></main>
 }
