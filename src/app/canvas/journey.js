@@ -1,13 +1,135 @@
 export const chapters = [
- {id:'start',title:'Start',axis:180,cross:360},
- {id:'about',title:'About',axis:580,cross:360},
- {id:'career',title:'Career',axis:980,cross:360},
- {id:'projects',title:'Projects',axis:1380,cross:360},
- {id:'life',title:'Life',axis:1780,cross:360},
- {id:'contact',title:'Contact',axis:2180,cross:360},
- {id:'resume',title:'Résumé',axis:780,cross:150,branch:true},
- {id:'homelab',title:'Homelab',axis:1180,cross:570,branch:true},
- {id:'writing',title:'Writing',axis:1580,cross:150,branch:true},
+  {
+    "id": "start",
+    "title": "Start",
+    "axis": 180,
+    "cross": 1440
+  },
+  {
+    "id": "about",
+    "title": "About",
+    "axis": 580,
+    "cross": 1440
+  },
+  {
+    "id": "career",
+    "title": "Career",
+    "axis": 980,
+    "cross": 1440
+  },
+  {
+    "id": "work-stackadapt",
+    "title": "StackAdapt",
+    "axis": 980,
+    "cross": 1260,
+    "branch": true,
+    "parent": "career"
+  },
+  {
+    "id": "work-tempo",
+    "title": "Tempo Software",
+    "axis": 980,
+    "cross": 1080,
+    "branch": true,
+    "parent": "career"
+  },
+  {
+    "id": "work-timeplay",
+    "title": "TimePlay",
+    "axis": 980,
+    "cross": 900,
+    "branch": true,
+    "parent": "career"
+  },
+  {
+    "id": "work-cryptonumerics",
+    "title": "Cryptonumerics",
+    "axis": 980,
+    "cross": 720,
+    "branch": true,
+    "parent": "career"
+  },
+  {
+    "id": "work-via-rail",
+    "title": "VIA Rail Canada",
+    "axis": 980,
+    "cross": 540,
+    "branch": true,
+    "parent": "career"
+  },
+  {
+    "id": "work-td",
+    "title": "TD Bank",
+    "axis": 980,
+    "cross": 360,
+    "branch": true,
+    "parent": "career"
+  },
+  {
+    "id": "work-rave",
+    "title": "Rave",
+    "axis": 980,
+    "cross": 180,
+    "branch": true,
+    "parent": "career"
+  },
+  {
+    "id": "projects",
+    "title": "Projects",
+    "axis": 1380,
+    "cross": 1440
+  },
+  {
+    "id": "homelab",
+    "title": "Homelab",
+    "axis": 1380,
+    "cross": 1620,
+    "branch": true,
+    "parent": "projects"
+  },
+  {
+    "id": "seaglass",
+    "title": "Seaglass",
+    "axis": 1380,
+    "cross": 1800,
+    "branch": true,
+    "parent": "projects"
+  },
+  {
+    "id": "nebula-md",
+    "title": "Nebula MD",
+    "axis": 1380,
+    "cross": 1980,
+    "branch": true,
+    "parent": "projects"
+  },
+  {
+    "id": "kube-cats",
+    "title": "Kube Cats",
+    "axis": 1380,
+    "cross": 2160,
+    "branch": true,
+    "parent": "projects"
+  },
+  {
+    "id": "life",
+    "title": "Life",
+    "axis": 1780,
+    "cross": 1440
+  },
+  {
+    "id": "writing",
+    "title": "Writing",
+    "axis": 2180,
+    "cross": 1440
+  },
+  {
+    "id": "contact",
+    "title": "Contact",
+    "axis": 2580,
+    "cross": 1440
+  }
 ];
-export const edges=[['start','about'],['about','career'],['career','projects'],['projects','life'],['life','contact'],['about','resume'],['resume','career'],['career','homelab'],['homelab','projects'],['projects','writing'],['writing','life']];
-export function layout(portrait){return chapters.map(n=>({...n,x:portrait?n.cross:n.axis,y:portrait?n.axis:n.cross}));}
+export const edges = [["start","about"],["about","career"],["career","projects"],["projects","life"],["life","writing"],["writing","contact"],["career","work-stackadapt"],["work-stackadapt","work-tempo"],["work-tempo","work-timeplay"],["work-timeplay","work-cryptonumerics"],["work-cryptonumerics","work-via-rail"],["work-via-rail","work-td"],["work-td","work-rave"],["projects","homelab"],["homelab","seaglass"],["seaglass","nebula-md"],["nebula-md","kube-cats"]];
+export const worldWidth=2800,worldHeight=2400;
+export function layout(){return chapters.map(n=>({...n,x:n.axis,y:n.cross}));}

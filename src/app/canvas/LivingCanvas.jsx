@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,useRef} from 'react';
-import {layout,edges} from './journey';
+import {layout,edges,worldWidth,worldHeight} from './journey';
 import {proximity} from './proximity.mjs';
 import {content} from './content';
 import Props from './Props';
@@ -9,36 +9,34 @@ import {ease,cameraAxis,bounds} from './camera.mjs';
 import styles from './canvas.module.css';
 export default function LivingCanvas(){
  const [theme,setTheme]=useState('system');
- const [portrait,setPortrait]=useState(false);
- useEffect(()=>{const mq=window.matchMedia('(orientation: portrait)'); const sync=()=>setPortrait(mq.matches);sync();mq.addEventListener('change',sync);setTheme(localStorage.getItem('canvas-theme')||'system');return()=>mq.removeEventListener('change',sync)},[]);
+ useEffect(()=>{setTheme(localStorage.getItem('canvas-theme')||'system')},[]);
  const viewport=useRef(null),world=useRef(null),player=useRef(null);
- const pos=useRef({x:100,y:440}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
+ const pos=useRef({x:100,y:1520}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
  const [facing,setFacing]=useState('down'),[walking,setWalking]=useState(false);
  const direction=useRef('down');
- const previousOrientation=useRef(false);
  const camera=useRef({x:0,y:0,z:1,follow:true}),cameraFrame=useRef(0);
- const cat=useRef(null),catPos=useRef({x:64,y:460});
+ const cat=useRef(null),catPos=useRef({x:64,y:1540});
  const [companion,setCompanion]=useState(false),[visited,setVisited]=useState([]);
  const companionRef=useRef(false);companionRef.current=companion;
  const [cinematic,setCinematic]=useState(false);
  const cinematicRef=useRef(false);
  const [zoom,setZoom]=useState(1);
- const chapters=layout(portrait);
+ const chapters=layout();
  const nodesRef=useRef(chapters);nodesRef.current=chapters;
  const nearRef=useRef(null),panelRef=useRef(null);
  const automatic=useRef(false);
  const [near,setNear]=useState(null),[selected,setSelected]=useState(null);
  function openNode(id,auto=false){automatic.current=auto;if(!auto){target.current=null;}panelRef.current=id;setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);window.history.replaceState(null,'','#'+id)}
  function closeNode(){if(!panelRef.current)return;if(panelElement.current?.contains(document.activeElement))viewport.current?.focus({preventScroll:true});panelRef.current=null;setSelected(null);window.history.replaceState(null,'',window.location.pathname+window.location.search)}
- useEffect(()=>{const sync=()=>{const id=window.location.hash.slice(1);if(Object.prototype.hasOwnProperty.call(content,id))openNode(id);else{panelRef.current=null;setSelected(null)}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
+ useEffect(()=>{const sync=()=>{const raw=window.location.hash.slice(1);const id=raw==='resume'?'career':raw;if(Object.prototype.hasOwnProperty.call(content,id))openNode(id);else{panelRef.current=null;setSelected(null)}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
  const panelElement=useRef(null),returnFocus=useRef(null);
  useEffect(()=>{if(selected){if(automatic.current)return;if(!returnFocus.current)returnFocus.current=document.activeElement;panelElement.current?.focus({preventScroll:true})}else{const previous=returnFocus.current;returnFocus.current=null;if(previous?.isConnected)previous.focus({preventScroll:true});else if(panelElement.current?.contains(document.activeElement))viewport.current?.focus({preventScroll:true})}},[selected]);
  useEffect(()=>{const onKey=e=>{if(e.key==='Escape')closeNode();if(e.key.toLowerCase()==='e'&&!panelRef.current&&nearRef.current&&!e.target.closest('input,select,textarea,button,a,[contenteditable]'))openNode(nearRef.current)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[]);
- const width=portrait?720:2400,height=portrait?2400:720;
+ const width=worldWidth,height=worldHeight;
  useEffect(()=>{
- const p=pos.current; if(portrait!==previousOrientation.current){[p.x,p.y]=[p.y,p.x];previousOrientation.current=portrait}target.current=null;const nearby=proximity(p,nodesRef.current,nearRef.current);nearRef.current=nearby;setNear(nearby);
+ const p=pos.current; target.current=null;const nearby=proximity(p,nodesRef.current,nearRef.current);nearRef.current=nearby;setNear(nearby);
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';catPos.current={x:p.x-36,y:p.y+20};if(cat.current)cat.current.style.transform='translate('+catPos.current.x+'px,'+catPos.current.y+'px)';
- },[portrait]);
+ },[]);
  useEffect(()=>{
  const v=viewport.current,w=world.current,cam=camera.current;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -83,25 +81,25 @@ export default function LivingCanvas(){
  function wake(){camera.current.follow=true;viewport.current.dispatchEvent(new Event('camerawake'));if(!frame.current){last.current=0;setWalking(true);frame.current=requestAnimationFrame(tick)}}
  function down(e){const k=e.key.toLowerCase();if(!Object.prototype.hasOwnProperty.call(map,k)||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest('input,select,textarea,[contenteditable]:not([contenteditable=false])'))return;if(k.startsWith('arrow')&&e.target.closest('button,a,[role=button],[role=link]')&&!viewport.current.contains(e.target))return;e.preventDefault();keys.current.add(k);target.current=null;wake()}
  function up(e){if(keys.current.delete(e.key.toLowerCase())&&keys.current.size&&!frame.current)wake()}
- function stop(){keys.current.clear();stick.current={x:0,y:0};target.current=null}
+ function stop(){keys.current.clear();joyUp();target.current=null}
  const el=viewport.current;
- function joystick(e){const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);stick.current={x,y};target.current=null;wake()}
+ function joystick(e){const r=e.currentTarget.getBoundingClientRect();const x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2);const magnitude=Math.max(1,Math.hypot(x,y));stick.current={x:x/magnitude,y:y/magnitude};const travel=Math.max(0,(r.width-34)/2-3);joy.style.setProperty('--joy-x',stick.current.x*travel+'px');joy.style.setProperty('--joy-y',stick.current.y*travel+'px');joy.dataset.active='true';target.current=null;wake()}
  const joy=document.getElementById('canvas-joystick');
  function joyDown(e){e.currentTarget.setPointerCapture(e.pointerId);joystick(e)}
  function joyMove(e){if(e.currentTarget.hasPointerCapture(e.pointerId))joystick(e)}
- function joyUp(){stick.current={x:0,y:0}}
+ function joyUp(){stick.current={x:0,y:0};joy.style.setProperty('--joy-x','0px');joy.style.setProperty('--joy-y','0px');joy.dataset.active='false'}
  window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',stop);document.addEventListener('visibilitychange',stop);el.addEventListener('canvasmove',wake);
- joy.addEventListener('pointerdown',joyDown);joy.addEventListener('pointermove',joyMove);joy.addEventListener('lostpointercapture',joyUp);joy.addEventListener('pointercancel',joyUp);
- return()=>{cancelAnimationFrame(frame.current);frame.current=0;stop();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',stop);el.removeEventListener('canvasmove',wake);joy.removeEventListener('pointerdown',joyDown);joy.removeEventListener('pointermove',joyMove);joy.removeEventListener('lostpointercapture',joyUp);joy.removeEventListener('pointercancel',joyUp)}
+ joy.addEventListener('pointerdown',joyDown);joy.addEventListener('pointermove',joyMove);joy.addEventListener('lostpointercapture',joyUp);joy.addEventListener('pointercancel',joyUp);joy.addEventListener('pointerup',joyUp);
+ return()=>{cancelAnimationFrame(frame.current);frame.current=0;stop();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',stop);el.removeEventListener('canvasmove',wake);joy.removeEventListener('pointerdown',joyDown);joy.removeEventListener('pointermove',joyMove);joy.removeEventListener('lostpointercapture',joyUp);joy.removeEventListener('pointercancel',joyUp);joy.removeEventListener('pointerup',joyUp)}
  },[width,height]);
- const ordered=[...chapters].sort((a,b)=>a.axis-b.axis);
+ const ordered=chapters;
  const selectedIndex=ordered.findIndex(n=>n.id===selected);
  const previous=ordered[selectedIndex-1],next=ordered[selectedIndex+1];
  return <main className={styles.shell} data-theme={theme}>
  <header className={styles.hud}><strong>j6n.</strong><a className={styles.readLink} href="/portfolio">Read portfolio</a><div className={styles.hudSettings}><label>Explore <select aria-label="Jump to destination" value={selected||""} onChange={e=>e.target.value?openNode(e.target.value):closeNode()}><option value="">Choose destination</option>{chapters.map(n=><option key={n.id} value={n.id}>{n.title}</option>)}</select></label><label>Theme <select value={theme} onChange={e=>{setTheme(e.target.value);localStorage.setItem('canvas-theme',e.target.value)}}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label><button aria-pressed={companion} onClick={()=>{catPos.current={x:Math.max(16,pos.current.x-36),y:Math.min(height-16,pos.current.y+20)};setCompanion(v=>!v)}}>Cat {companion?"on":"off"}</button><button id="canvas-cinematic" aria-pressed={cinematic}>Camera: {cinematic?"Cinematic":"Classic"}</button><button id="canvas-recenter">Recenter</button><button id="canvas-overview">Overview</button><button id="canvas-minus" aria-label="Zoom out">−</button><span>{Math.round(zoom*100)}%</span><button id="canvas-plus" aria-label="Zoom in">+</button></div></header>
  <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label="Interactive portfolio canvas. Use arrow keys or WASD to move, or select a destination."><div ref={world} className={styles.world} style={{width,height}}>
  <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} data-visited={visited.includes(a)&&visited.includes(b)} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
- <Props nodes={chapters} portrait={portrait} near={near}/>
+ <Props nodes={chapters} portrait={false} near={near}/>
  {chapters.map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} data-visited={visited.includes(n.id)} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
  <div ref={cat} className={styles.cat} hidden={!companion} style={{transform:'translate('+catPos.current.x+'px,'+catPos.current.y+'px)'}} aria-hidden="true"><svg viewBox="0 0 20 16" shapeRendering="crispEdges"><path d="M3 4V0h3v3h5V0h3v5h2v8H3z M16 9h3V5h1v7h-4z" fill="#bd906b"/><path d="M5 6h2v2H5z M10 6h2v2h-2z" fill="#37434b"/><path d="M5 13h3v3H5z M11 13h3v3h-3z" fill="#8b624a"/></svg></div>
  <div ref={player} className={styles.player} aria-hidden="true"><Sprite sheet="/canvas/avatar.svg" facing={facing} walking={walking}/></div>

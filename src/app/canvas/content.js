@@ -2,10 +2,19 @@ export const content={
  start:{title:'Welcome',text:'Explore my little corner of the internet. Walk through the canvas or jump directly to any destination.'},
  about:{title:"Hello, I'm Jonathan.",text:"I'm a site reliability engineer based in Toronto who enjoys building reliable systems, useful tools, and the occasional unexpected thing."},
  career:{title:'Engineering',text:'Most days I work on infrastructure, observability, and developer experience.',links:[['View résumé','/resume']]},
- resume:{title:'Résumé',text:'Professional experience and background.',links:[['Open résumé','/resume']]},
  homelab:{title:'Homelab',text:'A place to experiment with Kubernetes, self-hosting and observability.',links:[['Explore the cluster repository','https://github.com/j6nca/homelab-cluster']]},
- projects:{title:"Things I've built.",text:'A selection of open-source tools and experiments.',projects:[['Seaglass','A thoughtful terminal interface for exploring Kubernetes.','https://github.com/thanoslabs/seaglass'],['Nebula MD','A connected space for ideas, notes, and discovery.','https://github.com/thanoslabs/nebula-md'],['Kube Cats','A playful way to see what is happening inside a cluster.','https://github.com/j6nca/kube-cats']],links:[['More on GitHub','https://github.com/j6nca']]},
+ projects:{title:"Things I've built.",text:'Explore the branches for individual open-source tools and experiments.',links:[['More on GitHub','https://github.com/j6nca']]},
  writing:{title:'Notes from the field.',text:'Thoughts on engineering, building things, and whatever else catches my curiosity.',links:[['Read the blog','https://blog.j6n.ca']]},
  life:{title:'Outside of work',text:'Curiosity is the common thread. I enjoy espresso, guitar, keyboards, games, cooking and experimenting with my homelab.'},
- contact:{title:"Let's connect.",text:'Find me around the web.',links:[['Email','mailto:me@j6n.ca'],['GitHub','https://github.com/j6nca'],['LinkedIn','https://linkedin.com/in/j6n']]}
+ contact:{title:"Let's connect.",text:'Find me around the web.',links:[['Email','mailto:me@j6n.ca'],['GitHub','https://github.com/j6nca'],['LinkedIn','https://linkedin.com/in/j6n']]},
+"work-stackadapt":{"title":"StackAdapt","text":"Senior DevOps Engineer (Observability and Internal Services) · 2024–Present","links":[["View résumé","/resume"]]},
+"work-tempo":{"title":"Tempo Software","text":"SRE II · 2022–2024","links":[["View résumé","/resume"]]},
+"work-timeplay":{"title":"TimePlay","text":"Junior DevOps · 2021–2021","links":[["View résumé","/resume"]]},
+"work-cryptonumerics":{"title":"Cryptonumerics","text":"DevOps Cloud Developer Intern · 2019–2019","links":[["View résumé","/resume"]]},
+"work-via-rail":{"title":"VIA Rail Canada","text":"Innovation Engineer Intern · 2019–2019","links":[["View résumé","/resume"]]},
+"work-td":{"title":"TD Bank","text":"DevOps Engineer Intern · 2017–2018","links":[["View résumé","/resume"]]},
+"work-rave":{"title":"Rave","text":"Backend Engineer Intern · 2017–2017","links":[["View résumé","/resume"]]},
+"seaglass":{"title":"Seaglass","text":"A thoughtful terminal interface for exploring Kubernetes.","links":[["GitHub","https://github.com/thanoslabs/seaglass"]]},
+"nebula-md":{"title":"Nebula MD","text":"A connected space for ideas, notes, and discovery.","links":[["GitHub","https://github.com/thanoslabs/nebula-md"]]},
+"kube-cats":{"title":"Kube Cats","text":"A playful way to see what is happening inside a cluster.","links":[["GitHub","https://github.com/j6nca/kube-cats"]]}
 };
