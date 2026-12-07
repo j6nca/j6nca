@@ -4,7 +4,12 @@ const designs=[
  {id:'career',dx:-115,dy:135,type:'floor',shade:'#fff0b8',wire:'#687e83'},
  {id:'projects',dx:120,dy:105,type:'desk',shade:'#a9d9ff',wire:'#81808e'},
  {id:'life',dx:-80,dy:150,type:'globe',shade:'#f4b9a0',wire:'#8b7769'},
- {id:'contact',dx:100,dy:95,type:'post',shade:'#c6e6b1',wire:'#788778'}
+ {id:'contact',dx:100,dy:95,type:'post',shade:'#c6e6b1',wire:'#788778'},
+ {id:'work-tempo',dx:-96,dy:0,type:'globe',shade:'#f6c8a5',wire:'#887b75'},
+ {id:'work-cryptonumerics',dx:98,dy:0,type:'post',shade:'#c0d7ff',wire:'#77858c'},
+ {id:'work-rave',dx:-94,dy:0,type:'lantern',shade:'#ffda91',wire:'#927b68'},
+ {id:'homelab',dx:96,dy:0,type:'floor',shade:'#c4e8cf',wire:'#788778'},
+ {id:'nebula-md',dx:-98,dy:0,type:'globe',shade:'#dec7f5',wire:'#81808e'}
 ];
 function lamps(nodes){return designs.flatMap(d=>{const n=nodes.find(n=>n.id===d.id);return n?[{...d,x:n.x+d.dx,y:n.y+d.dy}]:[]});}
 export function nearbyLamps(p,nodes){return lamps(nodes).filter(n=>Math.hypot(p.x-n.x,p.y-n.y)<=115).map(n=>n.id).join(' ');}
@@ -37,7 +42,7 @@ export default function RackLighting({nodes,active}){
  const rackX=rack.x+112,rackY=rack.y+60;
  return <>
  <svg className={styles.powerWires} aria-hidden="true">
- {lights.map((n,i)=>{const sx=rackX-16+i*8,sy=rackY-5+(i%2)*3,ex=n.x,ey=n.y+24,dx=ex-sx,sag=85+i*27;return <path key={n.id} stroke={n.wire} d={'M'+sx+' '+sy+' C'+(sx+(-1)**i*38)+' '+(sy+sag)+' '+(sx+dx*.18)+' '+(ey+sag)+' '+(sx+dx*.38)+' '+(ey+sag*.65)+' S'+(ex+(-1)**i*70)+' '+(ey+sag)+' '+ex+' '+ey}/>;})}
+ {lights.map((n,i)=>{const sx=rackX-22+i*44/Math.max(1,lights.length-1),sy=rackY-5+(i%2)*3,ex=n.x,ey=n.y+24,dx=ex-sx,sag=85+(i%5)*27;return <path key={n.id} stroke={n.wire} d={'M'+sx+' '+sy+' C'+(sx+(-1)**i*38)+' '+(sy+sag)+' '+(sx+dx*.18)+' '+(ey+sag)+' '+(sx+dx*.38)+' '+(ey+sag*.65)+' S'+(ex+(-1)**i*70)+' '+(ey+sag)+' '+ex+' '+ey}/>;})}
  </svg>
  {lights.map(n=><div key={n.id} className={styles.rackLamp} data-lit={active.split(' ').includes(n.id)} style={{left:n.x,top:n.y,'--lamp-color':n.shade}} aria-hidden="true">
  <div className={styles.lampGlow}/><Lamp type={n.type}/>
