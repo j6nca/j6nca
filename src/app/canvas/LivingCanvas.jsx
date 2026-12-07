@@ -17,6 +17,8 @@ export default function LivingCanvas(){
  useEffect(()=>{setTheme(localStorage.getItem('canvas-theme')||'system')},[]);
  const viewport=useRef(null),world=useRef(null),player=useRef(null);
  const pos=useRef({x:100,y:1520}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
+ const [seated,setSeated]=useState(false);
+ const seatReturn=useRef(null);
  const [facing,setFacing]=useState('down'),[walking,setWalking]=useState(false);
  const direction=useRef('down');
  const camera=useRef({x:0,y:0,z:1.35,follow:true}),cameraFrame=useRef(0);
@@ -71,7 +73,8 @@ export default function LivingCanvas(){
  if(x||y){target.current=null;}
  else if(target.current){x=target.current.x-p.x;y=target.current.y-p.y;distance=Math.hypot(x,y);if(distance<1){target.current=null;x=0;y=0}}
  const length=Math.hypot(x,y);
- if(!length){last.current=0;setWalking(false);if(cat.current)cat.current.dataset.walking='false';if(moved.current){moved.current=false;const nearby=proximity(p,nodesRef.current,null);nearRef.current=nearby;setNear(nearby);if(nearby&&!panelRef.current)openNode(nearby,true)}return}
+ if(!length){last.current=0;setWalking(false);if(cat.current)cat.current.dataset.walking='false';if(moved.current){moved.current=false;const nearby=proximity(p,nodesRef.current,null);nearRef.current=nearby;setNear(nearby);if(nearby==='contributions'){const desk=nodesRef.current.find(n=>n.id===nearby);seatReturn.current={x:p.x,y:p.y};p.x=desk.x;p.y=desk.y-100+78;setFacing('up');direction.current='up';setSeated(true);if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';viewport.current.dispatchEvent(new Event('camerawake'))}if(nearby&&!panelRef.current)openNode(nearby,true)}return}
+ if(seatReturn.current&&dt>0){const origin=seatReturn.current;seatReturn.current=null;p.x=origin.x;p.y=origin.y;setSeated(false)}
  const step=Math.min(220*dt,distance);const nx=Math.max(20,Math.min(width-20,p.x+x/length*step)),ny=Math.max(32,Math.min(height-20,p.y+y/length*step));if(nx!==p.x||ny!==p.y){moved.current=true;if(panelRef.current)closeNode()}p.x=nx;p.y=ny;const nearby=proximity(p,nodesRef.current,nearRef.current);if(nearby!==nearRef.current){nearRef.current=nearby;setNear(nearby)}
  const next=Math.abs(x)>Math.abs(y)?(x>0?'right':'left'):(y>0?'down':'up');
  if(direction.current!==next){direction.current=next;setFacing(next)}
@@ -103,6 +106,6 @@ export default function LivingCanvas(){
  <Props nodes={chapters} portrait={false} near={near}/>
  {chapters.map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} data-visited={visited.includes(n.id)} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
  <div ref={cat} className={styles.cat} style={{transform:'translate('+catPos.current.x+'px,'+catPos.current.y+'px)'}} aria-hidden="true"><CatArt/></div>
- <div ref={player} className={styles.player} aria-hidden="true"><Sprite sheet="/canvas/avatar.svg" facing={facing} walking={walking}/></div>
+ <div ref={player} className={styles.player} aria-hidden="true"><Sprite sheet="/canvas/avatar.svg" facing={facing} walking={walking} seated={seated}/></div>
  </div></div>{near&&!selected&&!walking&&<button className={styles.prompt} onClick={()=>openNode(near)}>Explore {chapters.find(n=>n.id===near)?.title} · E</button>}{selected&&<aside ref={panelElement} tabIndex={-1} className={styles.panel} aria-labelledby="canvas-panel-title"><div className={styles.panelHeading}><h2 id="canvas-panel-title" aria-live="polite">{content[selected].title}</h2><button aria-label="Close information panel" onClick={()=>{closeNode();viewport.current?.focus({preventScroll:true})}}>×</button></div><div className={styles.panelBody} key={selected}><CardBody card={content[selected]}/></div><nav className={styles.panelNav} aria-label="Journey destinations"><button disabled={!previous} onClick={()=>previous&&openNode(previous.id)} aria-label={previous?`Previous: ${previous.title}`:"Previous destination"}>← Previous</button><span aria-label="Destination position">{selectedIndex+1} / {ordered.length}</span><button disabled={!next} onClick={()=>next&&openNode(next.id)} aria-label={next?`Next: ${next.title}`:"Next destination"}>Next →</button></nav></aside>}<div className={styles.controls}>WASD / arrows · click or tap to walk</div><div id="canvas-joystick" className={styles.joystick} aria-hidden="true"><span/></div></main>
 }
