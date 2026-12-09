@@ -107,3 +107,5 @@
 
 .cardHighlights ul{list-style:disc outside;padding-left:20px}.cardHighlights li{display:list-item}
 .cat svg{top:calc(-33px + var(--cat-lift,0px))}.catLoaf{display:none}.cat[data-napping=true] .catAwake{display:none}.cat[data-napping=true] .catLoaf{display:block;transform-origin:14px 19px;animation:catBreathe 2.4s ease-in-out infinite alternate}.cat[data-napping=true] svg{transform:none}@keyframes catBreathe{to{transform:scaleY(.94)}}@media(prefers-reduced-motion:reduce){.cat[data-napping=true] .catLoaf{animation:none}}
+
+.chairForeground{position:absolute;width:144px;height:126px;transform:translate(-50%,-50%);pointer-events:none;z-index:2;image-rendering:pixelated}.player[data-seated=true]{transition:transform .28s ease-out}.player[data-seated=true] .sprite{top:-54px}@media(prefers-reduced-motion:reduce){.player[data-seated=true]{transition:none}}
