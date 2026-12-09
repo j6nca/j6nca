@@ -22,8 +22,17 @@ export default function Props({nodes,seated=false}){
  <path d="M62 16L56 11 68 10 72 17 66 23 55 21 62 16 68 10M56 11L55 21M62 16L72 17M62 16L66 23" fill="none" stroke="#77718f" strokeWidth=".65"/>
  {[[62,16,1.6],[56,11,1],[68,10,1.2],[72,17,1],[66,23,1.1],[55,21,1]].map(([x,y,r],i)=><circle key={i} cx={x} cy={y} r={r} fill={i===0?'#d0b5ff':i%2?'#9c8ac5':'#b6c4d4'}/>)}
  </g>
- </g>:<><path d="M22 9h17v1H22z M22 22h12v1H22z" fill="#719582"/>
- <path d="M22 13h20v7H22z M46 13h27v2H46z M46 17h18v2H46z" fill="#48945b"/></>}
+ </g>:<><g shapeRendering="crispEdges">
+ <rect x="20" y="7" width="56" height="19" fill="#10182e"/>
+ <path d="M20 11h56v5H20z" fill="#19263e"/>
+ <path d="M20 15h56v5H20z" fill="#30364b"/>
+ <path d="M25 9h1v1h-1z M37 11h1v1h-1z M48 8h1v1h-1z M68 10h1v1h-1z M73 8h1v1h-1z" fill="#9ca9c1"/>
+ <path d="M20 22h5v-2h5v-2h6v-1h5v-2h5v-2h5v1h4v2h4v2h5v2h6v1h6v5H20z" fill="#625c67"/>
+ <path d="M20 24h8v-2h7v-2h6v-2h5v-3h5v2h4v2h5v2h6v2h10v3H20z" fill="#8c807b"/>
+ <path d="M20 26v-2h9v-1h8v-2h6v-2h4v-3h4v2h-2v3h-4v2h-5v3z" fill="#a99a89"/>
+ <path d="M51 16h3v2h4v2h5v2h6v2h7v2H40v-2h6v-2h3v-3h2z" fill="#393b4e"/>
+ <path d="M20 25h9v-1h9v1h9v1H20z M60 25h16v1H60z" fill="#252b3c"/>
+ </g></>}
  <path d="M45 29h6v5h8v2H37v-2h8z" fill="#343b40"/>
  <path d="M25 32h28v4H25z" fill="#333a40"/><path d="M27 33h24v1H27z M29 35h20v1H29z" fill="#c2c7c2"/>
  <path d="M61 31h5v5h-5z" fill="#343b40"/><path d="M63 31h1v2h-1z" fill="#b6b9b5"/>
