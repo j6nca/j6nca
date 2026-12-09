@@ -120,3 +120,18 @@
 .monitorGraph{transform-origin:62px 16.5px;animation:monitorOrbit 16s linear infinite}
 @keyframes monitorOrbit{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.noteLine rect,.noteCursor,.monitorGraph{animation:none}}
+
+/* Entity labels stay outside the sprite silhouette and never intercept input. */
+.entityTip{position:absolute;left:0;top:-77px;transform:translateX(-50%);white-space:nowrap;font-size:10px;line-height:14px;padding:1px 5px;border:1px solid var(--edge);background:var(--card);color:var(--ink);border-radius:2px;opacity:0;pointer-events:none}
+.cat .entityTip{top:calc(-46px + var(--cat-lift,0px))}
+.player[data-seated=true] .entityTip{top:-67px}
+.sleepZs{display:none;position:absolute;left:8px;top:-35px;width:24px;height:22px;pointer-events:none;color:var(--ink);font-family:monospace;font-weight:bold}
+.cat[data-napping=true] .sleepZs{display:block}
+.sleepZs span{position:absolute;left:0;bottom:0;font-size:9px;opacity:0;animation:sleepDrift 1.8s steps(6,end) infinite;animation-delay:var(--z-delay)}
+@keyframes sleepDrift{0%{opacity:0;transform:translate(0,0)}20%{opacity:.85}75%{opacity:.65}100%{opacity:0;transform:translate(12px,-18px)}}
+@media(hover:hover) and (pointer:fine){
+ .player .sprite,.cat svg{pointer-events:auto}
+ .player:hover .sprite,.cat:hover svg{filter:drop-shadow(1px 0 0 var(--edge)) drop-shadow(-1px 0 0 var(--edge)) drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 -1px 0 var(--edge))}
+ .player:hover .entityTip,.cat:hover .entityTip{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){.sleepZs span{animation:none;opacity:.8}.sleepZs span:nth-child(2){transform:translate(7px,-6px)}.sleepZs span:nth-child(3){transform:translate(14px,-12px)}}
