@@ -123,4 +123,4 @@ const expanded = {
 for(const [id,fields] of Object.entries(expanded)) Object.assign(content[id],fields);
 const employers={'work-stackadapt':'StackAdapt','work-tempo':'Tempo Software','work-timeplay':'TimePlay (now Stream6ix)','work-cryptonumerics':'Cryptonumerics (now Snowflake)','work-via-rail':'VIA Rail Canada','work-td':'TD Bank','work-rave':'Rave'};
 function date(value){if(!value||value.toLowerCase()==='present')return 'Present';const [year,month]=value.split('-');return month?new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(Number(year),Number(month)-1,1))):year;}
-for(const [id,name] of Object.entries(employers)){const job=resume.work.find(j=>j.name===name);if(!job)continue;Object.assign(content[id],{text:job.position,details:[date(job.startDate)+' – '+date(job.endDate)],highlights:job.highlights||[],highlightsTitle:'Selected accomplishments'});}
+for(const [id,name] of Object.entries(employers)){const job=resume.work.find(j=>j.name===name);if(!job)continue;Object.assign(content[id],{text:job.position,details:[date(job.startDate)+' – '+date(job.endDate)],highlights:job.highlights||[]});}
