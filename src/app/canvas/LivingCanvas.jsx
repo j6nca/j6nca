@@ -1,7 +1,7 @@
 'use client';
 import {useEffect,useState,useRef} from 'react';
 import {layout,edges,worldWidth,worldHeight,mobileSpine,desktopSpine} from './journey';
-import {proximity} from './proximity.mjs';
+import {proximity,proximityDistance,ENTER_RANGE,EXIT_RANGE} from './proximity.mjs';
 import {content} from './content';
 import RackLighting,{nearbyLamps} from './RackLighting';
 import CoffeeStation,{coffeeNearby} from './CoffeeStation';
@@ -69,8 +69,8 @@ export default function LivingCanvas(){
  const map={w:[0,-1],a:[-1,0],s:[0,1],d:[1,0],arrowup:[0,-1],arrowleft:[-1,0],arrowdown:[0,1],arrowright:[1,0]};
  function updateCat(p,dt,t){
  const el=cat.current,desk=nodesRef.current.find(n=>n.id==='contributions');if(!el||!desk)return false;
- const q=catPos.current,distance=Math.hypot(p.x-desk.x,p.y-desk.y);
- const desired=distance<=(catNap.current?155:130);
+ const q=catPos.current,distance=proximityDistance(p,desk);
+ const desired=distance<=(catNap.current?EXIT_RANGE:ENTER_RANGE);
  if(desired!==catNap.current){catNap.current=desired;catHop.current={from:{...q},to:desired?{x:desk.x+48,y:desk.y-4.5}:{x:desk.x+48,y:desk.y+48},start:t};}
  const hop=catHop.current;
  if(hop){const u=window.matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(t-hop.start)/420);q.x=hop.from.x+(hop.to.x-hop.from.x)*u;q.y=hop.from.y+(hop.to.y-hop.from.y)*u;el.style.setProperty('--cat-lift',(-Math.sin(Math.PI*u)*22)+'px');if(u===1)catHop.current=null;}

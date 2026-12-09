@@ -1,3 +1,4 @@
+import {proximityDistance} from './proximity.mjs';
 import styles from './canvas.module.css';
 const designs=[
  {id:'hello-world',dx:135,dy:112,type:'lantern',shade:'#ffd18a',wire:'#927b68'},
@@ -7,7 +8,7 @@ const designs=[
  {id:'nebula-md',dx:-98,dy:0,type:'globe',shade:'#dec7f5',wire:'#81808e'}
 ];
 function lamps(nodes){return designs.flatMap(d=>{const n=nodes.find(n=>n.id===d.id);return n?[{...d,x:n.x+d.dx,y:n.y+d.dy}]:[]});}
-export function nearbyLamps(p,nodes){return lamps(nodes).filter(n=>Math.hypot(p.x-n.x,p.y-n.y)<=115).map(n=>n.id).join(' ');}
+export function nearbyLamps(p,nodes){return lamps(nodes).filter(n=>proximityDistance(p,n)<=115).map(n=>n.id).join(' ');}
 function Lamp({type}){
  const metal='#50575b',dark='#343b40';
  return <svg viewBox="0 0 32 48" shapeRendering="crispEdges">
