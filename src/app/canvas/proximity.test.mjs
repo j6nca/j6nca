@@ -13,5 +13,9 @@ test('entry, dismissal latch, exit and re-entry',()=>{
 });
 test('next destination and vertical distance',()=>{
  assert.equal(proximity({x:400,y:100},nodes,'a'),'b');
- assert.equal(proximity({x:0,y:131},nodes,null),null);
+ assert.equal(proximity({x:0,y:194},nodes,null),'a');
+ assert.equal(proximity({x:0,y:196},nodes,null),null);
+ assert.equal(proximity({x:0,y:232},nodes,'a'),'a');
+ assert.equal(proximity({x:0,y:233},nodes,'a'),null);
+ assert.equal(proximity({x:131,y:0},nodes,null),null);
 });
