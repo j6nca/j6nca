@@ -1,5 +1,5 @@
 import styles from './canvas.module.css';
-export default function Props({nodes}){
+export default function Props({nodes,seated=false}){
  const desk=nodes.find(n=>n.id==='contributions');
  return <><svg className={styles.powerWires} aria-hidden="true"><g transform={'translate('+desk.x+' '+desk.y+')'}>
  <path stroke="#687e83" strokeWidth="6" d="M44 -4 C65 12 44 48 69 51 S106 65 112 48"/>
@@ -23,11 +23,11 @@ export default function Props({nodes}){
  <path d="M3 36h4v3H3z M7 39h4v2H7z M16 40h4v2h-4z M28 39h4v2h-4z M31 36h4v3h-4z" fill="#252a2e"/>
  <path d="M5 17h4v8h-4z M27 17h4v8h-4z M2 15h9v3H2z M25 15h9v3h-9z" fill="#30363a"/>
  <path d="M8 22h20v5H8z M11 27h14v2H11z" fill="#30363a"/>
- <path d="M10 1h16v2h3v5h1v10h-2v5H8v-5H6V8h1V3h3z" fill="#292e32"/>
+ {!seated&&<> <path d="M10 1h16v2h3v5h1v10h-2v5H8v-5H6V8h1V3h3z" fill="#292e32"/>
  <path d="M11 4h14v2h2v11h-2v3H11v-3H9V6h2z" fill="#62686a"/>
  {Array.from({length:7},(_,i)=><path key={i} d={'M11 '+(6+i*2)+'h14v1H11z'} fill="#42494c"/>)}
  <path d="M10 13h16v2H10z M14 15h8v4h-8z" fill="#353c40"/>
- <path d="M10 22h16v2H10z" fill="#777d7e"/>
+ <path d="M10 22h16v2H10z" fill="#777d7e"/></>}
  </g>
  </svg>
  <svg className={styles.desk} style={{left:desk.x+112,top:desk.y,width:60,height:126}} viewBox="0 0 40 84" shapeRendering="crispEdges" aria-hidden="true">
@@ -43,5 +43,9 @@ export default function Props({nodes}){
  <rect x="28" y="3" width="2" height="2" fill={i===2?'#77a8cb':'#82c78d'}/>
  </g>)}
  <path d="M4 78h5v3H4z M31 78h5v3h-5z" fill="#353b40"/>
- </svg></>
+ </svg>{seated&&<svg className={styles.chairForeground} style={{left:desk.x,top:desk.y}} viewBox="0 0 96 84" shapeRendering="crispEdges" aria-hidden="true"><g transform="translate(30 39)"> <path d="M10 1h16v2h3v5h1v10h-2v5H8v-5H6V8h1V3h3z" fill="#292e32"/>
+ <path d="M11 4h14v2h2v11h-2v3H11v-3H9V6h2z" fill="#62686a"/>
+ {Array.from({length:7},(_,i)=><path key={i} d={'M11 '+(6+i*2)+'h14v1H11z'} fill="#42494c"/>)}
+ <path d="M10 13h16v2H10z M14 15h8v4h-8z" fill="#353c40"/>
+ <path d="M10 22h16v2H10z" fill="#777d7e"/></g></svg>}</>
 }
