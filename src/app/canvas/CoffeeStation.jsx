@@ -1,3 +1,4 @@
+import {proximityDistance} from './proximity.mjs';
 import styles from './canvas.module.css';
 
 export function coffeePositions(nodes){
@@ -7,8 +8,9 @@ export function coffeePositions(nodes){
  return [{id:'grinder',x:x-46,y},{id:'espresso',x:x+46,y}];
 }
 export function coffeeNearby(p,nodes){
- const nearest=coffeePositions(nodes).map(n=>({...n,d:Math.hypot(p.x-n.x,p.y-n.y)})).sort((a,b)=>a.d-b.d)[0];
- return nearest.d<65?nearest.id:null;
+ const positions=coffeePositions(nodes);
+ const center={x:(positions[0].x+positions[1].x)/2,y:positions[0].y};
+ return proximityDistance(p,center)<=110;
 }
 function Grinder(){return <svg viewBox="0 0 48 64" shapeRendering="crispEdges" aria-hidden="true">
  <path d="M4 60h40v3H4z" fill="#34383b" opacity=".2"/>
@@ -51,5 +53,5 @@ export default function CoffeeStation({nodes,active}){
  <rect x="-19" y="52" width="30" height="9" rx="2" fill="#50575b" stroke="none"/><path d="M-13 56h4 M-3 56h4 M5 56h3" stroke="#c4c9c5"/>
  <path stroke="#81808e" d="M10 57 C36 57 34 88 62 76 S92 62 104 80"/>
  <rect x="96" y="73" width="16" height="14" rx="2" fill="#62696b" stroke="none"/><rect x="100" y="77" width="8" height="6" rx="1" fill="#343b40" stroke="none"/><path d="M102 79h4v2h-4z" fill="#a4a9aa" stroke="none"/>
- </g></svg>{positions.map(n=><div key={n.id} className={styles.coffeeProp} data-machine={n.id} data-active={active===n.id} style={{left:n.x,top:n.y}}>{n.id==='grinder'?<Grinder/>:<Espresso/>}</div>)}</>;
+ </g></svg>{positions.map(n=><div key={n.id} className={styles.coffeeProp} data-machine={n.id} data-active={!!active} style={{left:n.x,top:n.y}}>{n.id==='grinder'?<Grinder/>:<Espresso/>}</div>)}</>;
 }
