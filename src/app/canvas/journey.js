@@ -1,102 +1,52 @@
-export const chapters = [
-  {
-    "id": "hello-world",
-    "title": "Hello World",
-    "axis": 180,
-    "cross": 1440
-  },
-  {
-    "id": "career",
-    "title": "Work",
-    "axis": 980,
-    "cross": 1440
-  },
-  {
-    "id": "work-stackadapt",
-    "title": "StackAdapt",
-    "axis": 980,
-    "cross": 1260,
-    "branch": true,
-    "parent": "career"
-  },
-  {
-    "id": "work-tempo",
-    "title": "Tempo Software",
-    "axis": 980,
-    "cross": 1080,
-    "branch": true,
-    "parent": "career"
-  },
-  {
-    "id": "work-timeplay",
-    "title": "TimePlay",
-    "axis": 980,
-    "cross": 900,
-    "branch": true,
-    "parent": "career"
-  },
-  {id:"contributions",title:"Contributions",axis:1180,cross:1355,prop:true},
-  {
-    "id": "projects",
-    "title": "Projects",
-    "axis": 1380,
-    "cross": 1440
-  },
-  {
-    "id": "writing",
-    "title": "Blog",
-    "axis": 1380,
-    "cross": 1620,
-    "branch": true,
-    "parent": "projects"
-  },
-  {
-    "id": "homelab",
-    "title": "Homelab",
-    "axis": 1380,
-    "cross": 1800,
-    "branch": true,
-    "parent": "projects"
-  },
-  {
-    "id": "seaglass",
-    "title": "Seaglass",
-    "axis": 1380,
-    "cross": 1980,
-    "branch": true,
-    "parent": "projects"
-  },
-  {
-    "id": "nebula-md",
-    "title": "Nebula MD",
-    "axis": 1380,
-    "cross": 2160,
-    "branch": true,
-    "parent": "projects"
-  },
-  {
-    "id": "kube-cats",
-    "title": "Kube Cats",
-    "axis": 1380,
-    "cross": 2340,
-    "branch": true,
-    "parent": "projects"
-  },
-  {
-    "id": "life",
-    "title": "Hobbies",
-    "axis": 1780,
-    "cross": 1440
-  },
-  {
-    "id": "contact",
-    "title": "Contact",
-    "axis": 2180,
-    "cross": 1440
-  }
+export const desktopSpine=1440, mobileSpine=360;
+const main=[['hello-world','Hello World',180],['career','Work',980],['projects','Projects',1380],['life','Hobbies',1780],['contact','Contact',2180]];
+const work=[['work-stackadapt','StackAdapt'],['work-tempo','Tempo Software'],['work-timeplay','TimePlay']];
+export const projectTree=[
+ {id:'writing',title:'Blog',projects:[['nebula-md','Nebula MD']]},
+ {id:'homelab',title:'Homelab',children:[
+  {id:'observability',title:'Observability',projects:[['beacon','Beacon']]},
+  {id:'ai',title:'AI',projects:[['herdr-idle','herdr-idle']]},
+  {id:'kubernetes',title:'Kubernetes',projects:[['seaglass','Seaglass'],['kube-cats','Kube Cats']]}
+ ]}
 ];
-export const edges = [["hello-world","career"],["career","projects"],["projects","life"],["life","contact"],["career","work-stackadapt"],["work-stackadapt","work-tempo"],["work-tempo","work-timeplay"],["projects","writing"],["writing","homelab"],["homelab","seaglass"],["seaglass","nebula-md"],["nebula-md","kube-cats"]];
-export const worldWidth=2400,worldHeight=2580;
-export const mobileSpine=360;
-export const desktopSpine=1440;
-export function layout(mobile=false){return chapters.map(n=>({...n,x:n.axis,y:mobile?mobileSpine+(n.prop?n.cross-desktopSpine:Math.abs(n.cross-desktopSpine)):n.cross}));}
+export function pack(mobile=false,tree=projectTree){
+ const spine=mobile?mobileSpine:desktopSpine,nodes=[],edges=[];
+ const add=(id,title,x,y,extra={})=>{const n={id,title,x,y,axis:x,cross:y,...extra};nodes.push(n);return n};
+ const link=(a,b)=>edges.push([a,b]);
+ const clear=(x,y)=>nodes.every(n=>Math.abs(n.x-x)>=320||Math.abs(n.y-y)>=250);
+ let previous=null;
+ for(const [id,title,preferred] of main){
+  let x=Math.max(preferred,previous?previous.x+400:preferred);
+  while(!clear(x,spine))x+=40;
+  const root=add(id,title,x,spine);
+  if(previous)link(previous.id,id);previous=root;
+  if(id==='career'){
+   let parent=id;work.forEach(([key,label],i)=>{add(key,label,x,spine+(mobile?1:-1)*180*(i+1),{branch:true,parent:id});link(parent,key);parent=key});
+   add('contributions','Contributions',x+200,spine-85,{prop:true});
+  }
+  if(id==='projects'){
+   let row=spine+270;
+   function branch(items,parent){
+    let prev=parent;
+    for(const item of items){
+     while(!clear(x,row))row+=40;
+     const y=row;add(item.id,item.title,x,y,{branch:true,parent,category:true});link(prev,item.id);prev=item.id;
+     let last=item.id,px=x;
+     for(const [key,label] of item.projects||[]){
+      px+=320;while(!clear(px,y))px+=40;
+      add(key,label,px,y,{branch:true,parent:item.id});link(last,key);last=key;
+     }
+     row+=270;
+     if(item.children?.length){prev=branch(item.children,item.id);}
+    }
+    return prev;
+   }
+   branch(tree,id);
+  }
+ }
+ return {nodes,edges,width:Math.max(2400,...nodes.map(n=>n.x+260)),height:Math.max(2580,...nodes.map(n=>n.y+260))};
+}
+const desktop=pack(),mobile=pack(true);
+export const chapters=desktop.nodes,edges=desktop.edges;
+export const worldWidth=Math.max(desktop.width,mobile.width),worldHeight=Math.max(desktop.height,mobile.height);
+export function layout(isMobile=false){return (isMobile?mobile:desktop).nodes;}
