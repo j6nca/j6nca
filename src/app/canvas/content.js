@@ -1,6 +1,11 @@
 import resume from '../resume/resume.json';
 
 export const content={
+ observability:{title:'Observability',text:'Tools for monitoring, alerting and operating reliable systems.'},
+ ai:{title:'AI',text:'Experiments with AI agents and their workflows.'},
+ kubernetes:{title:'Kubernetes',text:'Tools for exploring and visualizing Kubernetes clusters.'},
+ beacon:{title:'Beacon',text:'Open-source alerting and on-call platform with routing, schedules, escalation and acknowledgement.',links:[['GitHub','https://github.com/thanoslabs/beacon']]},
+ 'herdr-idle':{title:'herdr-idle',text:'A playful idle RPG layout for Herdr that turns coding agents into a pixel-art raid party.',links:[['GitHub','https://github.com/thanoslabs/herdr-idle']]},
  contributions:{title:'GitHub contributions',text:'A year of building, experimenting and contributing.',contributions:true,links:[['View GitHub profile','https://github.com/j6nca']]},
  'hello-world':{title:'Hello World',text:"Hello, I'm Jonathan. I'm a site reliability engineer based in Toronto who enjoys building reliable systems, useful tools, and the occasional unexpected thing.",details:['Explore my little corner of the internet. Walk through the canvas or select a destination.']},
  career:{title:'Work',text:'Most days I work on infrastructure, observability, and developer experience.',links:[['View résumé','/resume']]},
