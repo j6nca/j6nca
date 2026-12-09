@@ -111,7 +111,7 @@ const expanded = {
       "Developer experience"
     ],
     "details": [
-      "My work spans infrastructure reliability, internal tooling, deployment automation and helping engineering teams operate their services. Explore the career branch for individual roles."
+      "My work spans infrastructure reliability, internal tooling, deployment automation and helping engineering teams operate their services. Explore my three most recent roles here, or view my résumé for the full work history."
     ]
   },
   "life": {
