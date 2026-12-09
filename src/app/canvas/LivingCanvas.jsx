@@ -35,7 +35,7 @@ export default function LivingCanvas(){
  const [near,setNear]=useState(null),[selected,setSelected]=useState(null);
  function openNode(id,auto=false){automatic.current=auto;if(!auto){target.current=null;}panelRef.current=id;setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);window.history.replaceState(null,'','#'+id)}
  function closeNode(){if(!panelRef.current)return;if(panelElement.current?.contains(document.activeElement))viewport.current?.focus({preventScroll:true});panelRef.current=null;setSelected(null);window.history.replaceState(null,'',window.location.pathname+window.location.search)}
- useEffect(()=>{const sync=()=>{const raw=window.location.hash.slice(1);const id=raw==='resume'?'career':raw==='start'||raw==='about'?'hello-world':raw;if(Object.prototype.hasOwnProperty.call(content,id))openNode(id);else{panelRef.current=null;setSelected(null)}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
+ useEffect(()=>{const sync=()=>{const raw=window.location.hash.slice(1);const id=raw==='resume'?'career':raw==='start'||raw==='about'?'hello-world':raw;if(nodesRef.current.some(n=>n.id===id))openNode(id);else if(/^work-/.test(id)&&Object.prototype.hasOwnProperty.call(content,id))openNode('career');else{panelRef.current=null;setSelected(null)}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
  const panelElement=useRef(null),returnFocus=useRef(null);
  useEffect(()=>{if(selected){if(automatic.current)return;if(!returnFocus.current)returnFocus.current=document.activeElement;panelElement.current?.focus({preventScroll:true})}else{const previous=returnFocus.current;returnFocus.current=null;if(previous?.isConnected)previous.focus({preventScroll:true});else if(panelElement.current?.contains(document.activeElement))viewport.current?.focus({preventScroll:true})}},[selected]);
  useEffect(()=>{const onKey=e=>{if(e.key==='Escape')closeNode();if(e.key.toLowerCase()==='e'&&!panelRef.current&&nearRef.current&&!e.target.closest('input,select,textarea,button,a,[contenteditable]'))openNode(nearRef.current)};window.addEventListener('keydown',onKey);return()=>window.removeEventListener('keydown',onKey)},[]);
@@ -110,6 +110,8 @@ export default function LivingCanvas(){
  joy.addEventListener('pointerdown',joyDown);joy.addEventListener('pointermove',joyMove);joy.addEventListener('lostpointercapture',joyUp);joy.addEventListener('pointercancel',joyUp);joy.addEventListener('pointerup',joyUp);
  return()=>{cancelAnimationFrame(frame.current);frame.current=0;stop();window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',stop);document.removeEventListener('visibilitychange',stop);el.removeEventListener('canvasmove',wake);joy.removeEventListener('pointerdown',joyDown);joy.removeEventListener('pointermove',joyMove);joy.removeEventListener('lostpointercapture',joyUp);joy.removeEventListener('pointercancel',joyUp);joy.removeEventListener('pointerup',joyUp)}
  },[width,height]);
+ const lastWork=chapters.find(n=>n.id==='work-timeplay');
+ const resumeDirection=mobile?1:-1;
  const ordered=chapters;
  const selectedIndex=ordered.findIndex(n=>n.id===selected);
  const previous=ordered[selectedIndex-1],next=ordered[selectedIndex+1];
@@ -117,6 +119,7 @@ export default function LivingCanvas(){
  <header className={styles.hud}><strong>j6n.</strong></header>
  <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label="Interactive portfolio canvas. Use arrow keys or WASD to move, or select a destination."><div ref={world} className={styles.world} style={{width,height}}>
  <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} data-visited={visited.includes(a)&&visited.includes(b)} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
+ <a href="/resume" className={styles.resumeTail} style={{left:lastWork.x,top:lastWork.y+resumeDirection*27,'--tail-direction':resumeDirection}} aria-label="View full résumé and earlier work experience"><span className={styles.resumeTailLine}/><span className={styles.resumeTailLabel}>More experience ↗</span></a>
  <RackLighting nodes={chapters} active={litLamps}/><CoffeeStation nodes={chapters} active={coffeeActive}/><Props nodes={chapters} seated={seated}/>{chapters.filter(n=>n.prop).map(n=><button key={n.id} className={styles.deskHit} style={{left:n.x,top:n.y}} aria-label={n.title} onClick={()=>openNode(n.id)}/>)}
  {chapters.filter(n=>!n.prop).map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} data-visited={visited.includes(n.id)} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
  <div ref={cat} className={styles.cat} style={{transform:'translate('+catPos.current.x+'px,'+catPos.current.y+'px)'}} aria-hidden="true"><CatArt/></div>
