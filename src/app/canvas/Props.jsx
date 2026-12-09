@@ -10,8 +10,20 @@ export default function Props({nodes,seated=false}){
  <path d="M10 65h17v3H10z M69 65h17v3H69z" fill="#353b3e"/>
  <path d="M5 36h86v7H5z" fill="#93613f"/><path d="M5 36h86v3H5z" fill="#d2a16c"/><path d="M12 40h32v1H12z M56 40h28v1H56z" fill="#b58051"/>
  <path d="M18 5h60v24H18z" fill="#30363b"/><path d="M20 7h56v19H20z" fill="#172722"/>
- <path d="M22 9h17v1H22z M22 22h12v1H22z" fill="#719582"/>
- <path d="M22 13h20v7H22z M46 13h27v2H46z M46 17h18v2H46z" fill="#48945b"/>
+ {seated?<g>
+ <path d="M20 7h56v19H20z" fill="#20232c"/>
+ <path d="M48 7h1v19h-1z" fill="#41434e"/>
+ <path d="M22 9h12v1H22z" fill="#b5a4df"/>
+ <g className={styles.noteTyping}>
+ { [21,16,23,12].map((w,i)=><g key={i} className={styles.noteLine} style={{'--line-delay':i*.65+'s'}} transform={'translate(23 '+(13+i*3)+')'}><rect width={w} height="1" fill={i===2?'#a99bd0':'#8e9caa'}/></g>)}
+ <rect className={styles.noteCursor} x="36" y="22" width="1" height="2" fill="#d9d0f4"/>
+ </g>
+ <g className={styles.monitorGraph} shapeRendering="geometricPrecision">
+ <path d="M62 16L56 11 68 10 72 17 66 23 55 21 62 16 68 10M56 11L55 21M62 16L72 17M62 16L66 23" fill="none" stroke="#77718f" strokeWidth=".65"/>
+ {[[62,16,1.6],[56,11,1],[68,10,1.2],[72,17,1],[66,23,1.1],[55,21,1]].map(([x,y,r],i)=><circle key={i} cx={x} cy={y} r={r} fill={i===0?'#d0b5ff':i%2?'#9c8ac5':'#b6c4d4'}/>)}
+ </g>
+ </g>:<><path d="M22 9h17v1H22z M22 22h12v1H22z" fill="#719582"/>
+ <path d="M22 13h20v7H22z M46 13h27v2H46z M46 17h18v2H46z" fill="#48945b"/></>}
  <path d="M45 29h6v5h8v2H37v-2h8z" fill="#343b40"/>
  <path d="M25 32h28v4H25z" fill="#333a40"/><path d="M27 33h24v1H27z M29 35h20v1H29z" fill="#c2c7c2"/>
  <path d="M61 31h5v5h-5z" fill="#343b40"/><path d="M63 31h1v2h-1z" fill="#b6b9b5"/>
