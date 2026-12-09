@@ -4,7 +4,7 @@ const designs=[
  {id:'hello-world',dx:135,dy:112,type:'lantern',shade:'#ffd18a',wire:'#927b68'},
  {id:'projects',dx:120,dy:105,type:'desk',shade:'#a9d9ff',wire:'#81808e'},
  {id:'contact',dx:100,dy:95,type:'post',shade:'#c6e6b1',wire:'#788778'},
- {id:'work-cryptonumerics',dx:98,dy:0,type:'post',shade:'#c0d7ff',wire:'#77858c'},
+ {id:'work-tempo',dx:98,dy:0,type:'post',shade:'#c0d7ff',wire:'#77858c'},
  {id:'nebula-md',dx:-98,dy:0,type:'globe',shade:'#dec7f5',wire:'#81808e'}
 ];
 function lamps(nodes){return designs.flatMap(d=>{const n=nodes.find(n=>n.id===d.id);return n?[{...d,x:n.x+d.dx,y:n.y+d.dy}]:[]});}
