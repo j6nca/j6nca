@@ -71,7 +71,7 @@ export default function LivingCanvas(){
  const el=cat.current,desk=nodesRef.current.find(n=>n.id==='contributions');if(!el||!desk)return false;
  const q=catPos.current,distance=Math.hypot(p.x-desk.x,p.y-desk.y);
  const desired=distance<=(catNap.current?155:130);
- if(desired!==catNap.current){catNap.current=desired;catHop.current={from:{...q},to:desired?{x:desk.x+48,y:desk.y-9}:{x:desk.x+48,y:desk.y+48},start:t};}
+ if(desired!==catNap.current){catNap.current=desired;catHop.current={from:{...q},to:desired?{x:desk.x+48,y:desk.y-4.5}:{x:desk.x+48,y:desk.y+48},start:t};}
  const hop=catHop.current;
  if(hop){const u=window.matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(t-hop.start)/420);q.x=hop.from.x+(hop.to.x-hop.from.x)*u;q.y=hop.from.y+(hop.to.y-hop.from.y)*u;el.style.setProperty('--cat-lift',(-Math.sin(Math.PI*u)*22)+'px');if(u===1)catHop.current=null;}
  else if(!catNap.current){const dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);if(d>44){const s=Math.min(d-44,260*dt);q.x+=dx/d*s;q.y+=dy/d*s;if(Math.abs(dx)>1)el.dataset.right=String(dx>0);}}
