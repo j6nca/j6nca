@@ -35,38 +35,6 @@ export const chapters = [
     "branch": true,
     "parent": "career"
   },
-  {
-    "id": "work-cryptonumerics",
-    "title": "Cryptonumerics",
-    "axis": 980,
-    "cross": 720,
-    "branch": true,
-    "parent": "career"
-  },
-  {
-    "id": "work-via-rail",
-    "title": "VIA Rail Canada",
-    "axis": 980,
-    "cross": 540,
-    "branch": true,
-    "parent": "career"
-  },
-  {
-    "id": "work-td",
-    "title": "TD Bank",
-    "axis": 980,
-    "cross": 360,
-    "branch": true,
-    "parent": "career"
-  },
-  {
-    "id": "work-rave",
-    "title": "Rave",
-    "axis": 980,
-    "cross": 180,
-    "branch": true,
-    "parent": "career"
-  },
   {id:"contributions",title:"Contributions",axis:1180,cross:1355,prop:true},
   {
     "id": "projects",
@@ -127,7 +95,7 @@ export const chapters = [
     "cross": 1440
   }
 ];
-export const edges = [["hello-world","career"],["career","projects"],["projects","life"],["life","contact"],["career","work-stackadapt"],["work-stackadapt","work-tempo"],["work-tempo","work-timeplay"],["work-timeplay","work-cryptonumerics"],["work-cryptonumerics","work-via-rail"],["work-via-rail","work-td"],["work-td","work-rave"],["projects","writing"],["writing","homelab"],["homelab","seaglass"],["seaglass","nebula-md"],["nebula-md","kube-cats"]];
+export const edges = [["hello-world","career"],["career","projects"],["projects","life"],["life","contact"],["career","work-stackadapt"],["work-stackadapt","work-tempo"],["work-tempo","work-timeplay"],["projects","writing"],["writing","homelab"],["homelab","seaglass"],["seaglass","nebula-md"],["nebula-md","kube-cats"]];
 export const worldWidth=2400,worldHeight=2580;
 export const mobileSpine=360;
 export const desktopSpine=1440;
