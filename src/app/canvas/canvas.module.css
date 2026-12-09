@@ -104,3 +104,6 @@
 .rackLamp[data-lit=true] .lampGlass{fill:var(--lamp-color)}
 .lampGlow{background:radial-gradient(circle,var(--lamp-color) 0%,transparent 70%)}
 .rackLamp[data-lit=true] .lampGlow{opacity:.32}
+
+.cardHighlights ul{list-style:disc outside;padding-left:20px}.cardHighlights li{display:list-item}
+.cat svg{top:calc(-33px + var(--cat-lift,0px))}.catLoaf{display:none}.cat[data-napping=true] .catAwake{display:none}.cat[data-napping=true] .catLoaf{display:block;transform-origin:14px 19px;animation:catBreathe 2.4s ease-in-out infinite alternate}.cat[data-napping=true] svg{transform:none}@keyframes catBreathe{to{transform:scaleY(.94)}}@media(prefers-reduced-motion:reduce){.cat[data-napping=true] .catLoaf{animation:none}}
