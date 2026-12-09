@@ -111,3 +111,12 @@
 .chairForeground{position:absolute;width:144px;height:126px;transform:translate(-50%,-50%);pointer-events:none;z-index:2;image-rendering:pixelated}.player[data-seated=true]{transition:transform .28s ease-out}.player[data-seated=true] .sprite{top:-54px}@media(prefers-reduced-motion:reduce){.player[data-seated=true]{transition:none}}
 
 .resumeTail{position:absolute;width:150px;height:120px;transform:translateX(-50%) translateY(calc((var(--tail-direction) - 1) * 60px));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;color:var(--ink);text-decoration:none;z-index:1}.resumeTail[style*="--tail-direction: -1"]{flex-direction:column-reverse}.resumeTailLine{width:2px;height:78px;background:linear-gradient(to bottom,var(--edge),transparent);flex:none}.resumeTail[style*="--tail-direction: -1"] .resumeTailLine{background:linear-gradient(to top,var(--edge),transparent)}.resumeTailLabel{font-size:12px;opacity:.7;white-space:nowrap}.resumeTail:hover .resumeTailLabel,.resumeTail:focus-visible .resumeTailLabel{opacity:1;text-decoration:underline}
+
+/* Seated monitor easter egg: local SVG/CSS only. */
+.noteLine rect{transform-box:fill-box;transform-origin:left center;animation:monitorType 5.2s steps(8,end) infinite;animation-delay:var(--line-delay);animation-fill-mode:backwards}
+@keyframes monitorType{0%{transform:scaleX(0)}18%,88%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+.noteCursor{animation:monitorBlink .8s steps(1,end) infinite}
+@keyframes monitorBlink{50%{opacity:0}}
+.monitorGraph{transform-origin:62px 16.5px;animation:monitorOrbit 16s linear infinite}
+@keyframes monitorOrbit{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.noteLine rect,.noteCursor,.monitorGraph{animation:none}}
