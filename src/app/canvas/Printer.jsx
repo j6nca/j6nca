@@ -21,7 +21,7 @@ export default function Printer({nodes,progress=0,ready=false}){
  <path d="M10 83h82v4H10z M18 87h9v3h-9z M76 87h9v3h-9z" fill="#515b61"/>
  <path d="M73 78h11v5H73z" fill="#303c44"/><path d="M75 79h7v2H75z" fill="#84b7a7"/>
  <path d="M8 18h9v3H8z" fill="#7b858b"/><path d="M2 7h11v4h3v18h-3v4H2v-4H0V11h2z" fill="#464b50"/><path d="M4 11h7v18H4z" fill="#d3aa56"/><path d="M6 17h3v6H6z" fill="#626a70"/>
- <svg x="46" y="39" width="25" height="29" viewBox="0 0 25 29"><clipPath id="printer-layer"><rect x="0" y={29*(1-progress)} width="25" height={29*progress}/></clipPath><g clipPath="url(#printer-layer)"><Gauntlet/></g></svg>
- <g transform={`translate(${ready?68:48+13*Math.sin(progress*65)} ${ready?0:29*(1-progress)})`}><path d="M0 19h17v16H0z" fill="#e2e5e4"/><path d="M3 23h11v8H3z" fill="#535d64"/><path d="M6 35h5v4H6z" fill="#b8a17b"/></g>
- </svg><span className={styles.entityTip}>Perfectly balanced.</span></div></>
+ <g transform="translate(46 41)"><defs><clipPath id="printer-layer"><rect x="0" y={27*(1-progress)} width="25" height={27*progress}/></clipPath></defs><g clipPath="url(#printer-layer)"><Gauntlet/></g></g>
+ <g transform={`translate(${ready?76:48+10*Math.sin(progress*65)} ${ready?0:29*(1-progress)})`}><path d="M0 19h17v16H0z" fill="#e2e5e4"/><path d="M3 23h11v8H3z" fill="#535d64"/><path d="M6 35h5v4H6z" fill="#b8a17b"/></g>
+ </svg><span className={styles.entityTip}>{ready?"Perfectly balanced. Stand nearby to equip!":"Perfectly balanced."}</span></div></>
 }
