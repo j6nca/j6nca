@@ -34,10 +34,10 @@ export default function LivingCanvas(){
  useEffect(()=>{
   if(printProgress<1||walking||seated||gauntletPhase!=='idle')return;
   const p=printerPosition(chapters),q=pos.current;
-  if(Math.hypot(p.x-q.x,p.y+55-q.y)>85)return;
-  const timer=setTimeout(()=>{setGauntletPhase('equip');setPrintProgress(0)},2000);
+  if(Math.hypot(p.x-q.x,(p.y+45-q.y)/1.5)>130)return;
+  const timer=setTimeout(()=>{if(keys.current.size||target.current||Math.hypot(stick.current.x,stick.current.y)>0)return;direction.current='down';setFacing('down');setGauntletPhase('equip');setPrintProgress(0)},2000);
   return()=>clearTimeout(timer);
- },[printProgress,walking,seated,gauntletPhase,mobile]);
+ },[printProgress,walking,seated,gauntletPhase,chapters]);
  useEffect(()=>{
   if(gauntletPhase==='idle')return;
   if(walking||seated){setGauntletPhase('idle');return;}
