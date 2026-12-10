@@ -151,13 +151,3 @@
 .printer .entityTip{top:-17px;left:50%}
 @media(hover:hover) and (pointer:fine){.printer > svg{pointer-events:auto}.printer:hover > svg{filter:drop-shadow(1px 0 0 var(--edge)) drop-shadow(-1px 0 0 var(--edge)) drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 -1px 0 var(--edge))}.printer:hover .entityTip{opacity:1}}
 
-.player .avatarGauntlet{width:22px;height:22px;left:12px;top:-33px;pointer-events:none;image-rendering:pixelated}
-.player .avatarGauntlet[data-phase=snap]{top:-57px;left:17px;transform:rotate(-12deg)}
-.player .avatarGauntlet[data-phase=dust]{top:-57px;left:17px}
-.gauntletDust{animation:gauntletDissolve .85s steps(7,end) forwards}
-@keyframes gauntletDissolve{to{transform:translate(var(--dust-x),var(--dust-y));opacity:0}}
-@media(prefers-reduced-motion:reduce){.gauntletDust{animation:none}}
-
-.player .avatarGauntlet[data-phase=equip]{animation:gauntletEquip .9s steps(5,end) both}
-@keyframes gauntletEquip{from{transform:translate(-8px,12px);opacity:.3}to{transform:translate(0,0);opacity:1}}
-@media(prefers-reduced-motion:reduce){.player .avatarGauntlet[data-phase=equip]{animation:none}}
