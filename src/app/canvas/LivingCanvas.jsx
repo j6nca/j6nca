@@ -20,6 +20,8 @@ export default function LivingCanvas(){
  useEffect(()=>{setTheme(localStorage.getItem('canvas-theme')||'system')},[]);
  const viewport=useRef(null),world=useRef(null),player=useRef(null);
  const pos=useRef({x:100,y:1520}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
+ const [printProgress,setPrintProgress]=useState(0);
+ useEffect(()=>{if(printProgress>=1)return;const timer=setTimeout(()=>setPrintProgress(p=>Math.min(1,p+.025)),200);return()=>clearTimeout(timer)},[printProgress]);
  const [facing,setFacing]=useState('down'),[walking,setWalking]=useState(false);
  const direction=useRef('down');
  const [seated,setSeated]=useState(false),seat=useRef(null);
@@ -123,7 +125,7 @@ export default function LivingCanvas(){
  <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label="Interactive portfolio canvas. Use arrow keys or WASD to move, or select a destination."><div ref={world} className={styles.world} style={{width,height}}>
  <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} data-visited={visited.includes(a)&&visited.includes(b)} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
  <a href="/resume" className={styles.resumeTail} style={{left:lastWork.x,top:lastWork.y+resumeDirection*27,'--tail-direction':resumeDirection}} aria-label="View full résumé and earlier work experience"><span className={styles.resumeTailLine}/><span className={styles.resumeTailLabel}>More experience ↗</span></a>
- <RackLighting nodes={chapters} active={litLamps}/><CoffeeStation nodes={chapters} active={coffeeActive}/><Props nodes={chapters} seated={seated}/><Printer nodes={chapters}/>{chapters.filter(n=>n.prop).map(n=><button key={n.id} className={styles.deskHit} style={{left:n.x,top:n.y}} aria-label={n.title} onClick={()=>openNode(n.id)}/>)}
+ <RackLighting nodes={chapters} active={litLamps}/><CoffeeStation nodes={chapters} active={coffeeActive}/><Props nodes={chapters} seated={seated}/><Printer nodes={chapters} progress={printProgress} ready={printProgress>=1}/>{chapters.filter(n=>n.prop).map(n=><button key={n.id} className={styles.deskHit} style={{left:n.x,top:n.y}} aria-label={n.title} onClick={()=>openNode(n.id)}/>)}
  {chapters.filter(n=>!n.prop).map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-near={near===n.id} data-visited={visited.includes(n.id)} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.title}</button>)}
  <div ref={cat} className={styles.cat} style={{transform:'translate('+catPos.current.x+'px,'+catPos.current.y+'px)'}} aria-hidden="true"><CatArt/><span className={styles.sleepZs}>{[0,1,2].map(i=><span key={i} style={{'--z-delay':i*.55+'s'}}>z</span>)}</span><span className={styles.entityTip}>Patches</span></div>
  <div ref={player} className={styles.player} data-seated={seated} aria-hidden="true"><Sprite sheet="/canvas/avatar.svg" facing={facing} walking={walking}/><span className={styles.entityTip}>Me!</span></div>
