@@ -51,7 +51,7 @@ export default function Props({nodes,seated=false}){
  <path d="M10 22h16v2H10z" fill="#777d7e"/></>}
  </g>
  </svg>
- <svg className={styles.desk} style={{left:desk.x+112,top:desk.y,width:60,height:126}} viewBox="0 0 40 84" shapeRendering="crispEdges" aria-hidden="true">
+ <a className={styles.rackLink} style={{left:desk.x+112,top:desk.y}} href="https://meow.j6n.dev" target="_blank" rel="noopener noreferrer" aria-label="See what I’m running in my homelab! (opens in a new tab)"><svg viewBox="0 0 40 84" shapeRendering="crispEdges" aria-hidden="true">
  <path d="M2 81h36v2H2z" fill="#293238" opacity=".15"/>
  <path d="M3 2h34v76H3z" fill="#292e33"/>
  <path d="M5 4h30v3H5z M5 7h2v69H5z M33 7h2v69h-2z" fill="#666e74"/>
@@ -64,7 +64,7 @@ export default function Props({nodes,seated=false}){
  <rect x="28" y="3" width="2" height="2" fill={i===2?'#77a8cb':'#82c78d'}/>
  </g>)}
  <path d="M4 78h5v3H4z M31 78h5v3h-5z" fill="#353b40"/>
- </svg>{seated&&<svg className={styles.chairForeground} style={{left:desk.x,top:desk.y}} viewBox="0 0 96 84" shapeRendering="crispEdges" aria-hidden="true"><g transform="translate(30 39)"> <path d="M10 1h16v2h3v5h1v10h-2v5H8v-5H6V8h1V3h3z" fill="#292e32"/>
+ </svg><span className={styles.entityTip} aria-hidden="true">See what I’m running in my homelab!</span></a>{seated&&<svg className={styles.chairForeground} style={{left:desk.x,top:desk.y}} viewBox="0 0 96 84" shapeRendering="crispEdges" aria-hidden="true"><g transform="translate(30 39)"> <path d="M10 1h16v2h3v5h1v10h-2v5H8v-5H6V8h1V3h3z" fill="#292e32"/>
  <path d="M11 4h14v2h2v11h-2v3H11v-3H9V6h2z" fill="#62686a"/>
  {Array.from({length:7},(_,i)=><path key={i} d={'M11 '+(6+i*2)+'h14v1H11z'} fill="#42494c"/>)}
  <path d="M10 13h16v2H10z M14 15h8v4h-8z" fill="#353c40"/>
