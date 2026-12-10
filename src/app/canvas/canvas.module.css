@@ -145,3 +145,8 @@
  .rackLink:hover svg{filter:drop-shadow(1px 0 0 var(--edge)) drop-shadow(-1px 0 0 var(--edge)) drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 -1px 0 var(--edge))}
  .rackLink:hover .entityTip{opacity:1}
 }
+
+.printer{position:absolute;width:110px;height:110px;transform:translate(-50%,-50%);pointer-events:none}
+.printer svg{width:100%;height:100%;display:block;overflow:visible;image-rendering:pixelated}
+.printer .entityTip{top:-17px;left:50%}
+@media(hover:hover) and (pointer:fine){.printer svg{pointer-events:auto}.printer:hover svg{filter:drop-shadow(1px 0 0 var(--edge)) drop-shadow(-1px 0 0 var(--edge)) drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 -1px 0 var(--edge))}.printer:hover .entityTip{opacity:1}}
