@@ -27,22 +27,26 @@ export function pack(mobile=false,tree=projectTree){
   }
   if(id==='projects'){
    let row=spine+270;
-   function branch(items,parent){
-    let prev=parent;
+   function branch(items){
     for(const item of items){
-     while(!clear(x,row))row+=40;
-     const y=row;add(item.id,item.title,x,y,{branch:true,parent,category:true});link(prev,item.id);prev=item.id;
-     let last=item.id,px=x;
-     for(const [key,label] of item.projects||[]){
-      px+=320;while(!clear(px,y))px+=40;
-      add(key,label,px,y,{branch:true,parent:item.id});link(last,key);last=key;
+     const projects=item.projects||[];
+     if(projects.length){
+      while(!clear(x,row))row+=40;
+      const y=row,anchor='row-'+item.id;
+      add(anchor,item.title,x,y,{layoutOnly:true,parent:'projects'});
+      link('projects',anchor);
+      let previous=anchor,px=x;
+      for(const [key,label] of projects){
+       px+=320;while(!clear(px,y))px+=40;
+       add(key,label,px,y,{branch:true,parent:previous,category:item.title,project:true});
+       link(previous,key);previous=key;
+      }
+      row+=270;
      }
-     row+=270;
-     if(item.children?.length){prev=branch(item.children,item.id);}
+     if(item.children?.length)branch(item.children);
     }
-    return prev;
    }
-   branch(tree,id);
+   branch(tree);
   }
  }
  return {nodes,edges,width:Math.max(2400,...nodes.map(n=>n.x+260)),height:Math.max(2580,...nodes.map(n=>n.y+260))};
