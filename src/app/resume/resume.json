@@ -180,6 +180,14 @@
   ],
   "projects": [
     {
+      "name": "keeb.test",
+      "startDate": "2026-12-01",
+      "endDate": "present",
+      "description": "A browser-based 3D keyboard tester with recorded switch sounds and optional analog travel",
+      "highlights": [],
+      "url": "https://keebs.j6n.dev"
+    },
+    {
       "name": "GetBud",
       "startDate": "2026-07-01",
       "endDate": "present",
