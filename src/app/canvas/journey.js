@@ -3,12 +3,12 @@ const main=[['hello-world','Hello World',180],['career','Work',980],['projects',
 const work=[['work-stackadapt','StackAdapt'],['work-tempo','Tempo Software'],['work-timeplay','TimePlay']];
 export const projectTree=[
  {id:'writing',title:'Blog',projects:[['nebula-md','Nebula MD']]},
- {id:'tools',title:'Tools',projects:[['keeb-test','keeb.test']]},
  {id:'homelab',title:'Homelab',children:[
   {id:'observability',title:'Observability',projects:[['beacon','Beacon']]},
   {id:'ai',title:'AI',projects:[['herdr-idle','herdr-idle']]},
   {id:'kubernetes',title:'Kubernetes',projects:[['seaglass','Seaglass'],['kube-cats','Kube Cats']]}
- ]}
+ ]},
+ {id:'tools',title:'Tools',projects:[['keeb-test','keeb.test']]}
 ];
 export function pack(mobile=false,tree=projectTree){
  const spine=mobile?mobileSpine:desktopSpine,nodes=[],edges=[];
