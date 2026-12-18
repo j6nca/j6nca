@@ -47,7 +47,7 @@ export default function LivingCanvas(){
  useEffect(()=>{
  const p=pos.current;if(previousMobile.current!==mobile){const oldSpine=previousMobile.current?mobileSpine:desktopSpine,newSpine=mobile?mobileSpine:desktopSpine;const offset=p.y-oldSpine;const careerSide=Math.abs(p.x-chapters.find(n=>n.id==='career').x)<Math.abs(p.x-chapters.find(n=>n.id==='projects').x);p.y=Math.max(32,Math.min(height-20,newSpine+(mobile?Math.abs(offset):careerSide?-Math.abs(offset):offset)));previousMobile.current=mobile;} target.current=null;seat.current=null;setSeated(false);setCoffeeActive(coffeeNearby(p,nodesRef.current));setLitLamps(nearbyLamps(p,nodesRef.current));const nearby=proximity(p,nodesRef.current,nearRef.current);nearRef.current=nearby;setNear(nearby);
  if(player.current)player.current.style.transform='translate('+p.x+'px,'+p.y+'px)';catNap.current=false;catHop.current=null;if(cat.current){cat.current.dataset.napping='false';cat.current.style.setProperty('--cat-lift','0px')}catPos.current={x:p.x-36,y:p.y+20};if(cat.current)cat.current.style.transform='translate('+catPos.current.x+'px,'+catPos.current.y+'px)';
- },[mobile,height]);
+ },[mobile,height,chapters]);
  useEffect(()=>{
  const v=viewport.current,w=world.current,cam=camera.current;
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -122,8 +122,25 @@ export default function LivingCanvas(){
   const length=Math.hypot(dx,dy);dx/=length;dy/=length;
   const next=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
   direction.current=next;setFacing(next);
+  const horizontal=Math.abs(dx)>Math.abs(dy),spin=next==='right'||next==='down'?1:-1;
+  const rollStyle=player.current?.style;
+  rollStyle?.setProperty('--roll-angle-38',(38*spin)+'deg');
+  rollStyle?.setProperty('--roll-angle-152',(152*spin)+'deg');
+  rollStyle?.setProperty('--roll-angle-270',(270*spin)+'deg');
+  rollStyle?.setProperty('--roll-angle-332',(332*spin)+'deg');
+  rollStyle?.setProperty('--roll-angle-360',(360*spin)+'deg');
+  rollStyle?.setProperty('--roll-stretch-x',horizontal?'1.38':'.72');
+  rollStyle?.setProperty('--roll-stretch-y',horizontal?'.72':'1.38');
+  rollStyle?.setProperty('--roll-compress-x',horizontal?'1.16':'.84');
+  rollStyle?.setProperty('--roll-compress-y',horizontal?'.84':'1.16');
+  rollStyle?.setProperty('--roll-arc-x',horizontal?'0px':(spin*18)+'px');
+  rollStyle?.setProperty('--roll-arc-y',horizontal?'-20px':'0px');
+  rollStyle?.setProperty('--roll-half-arc-x',horizontal?'0px':(spin*10)+'px');
+  rollStyle?.setProperty('--roll-half-arc-y',horizontal?'-11px':'0px');
+  rollStyle?.setProperty('--roll-quarter-arc-x',horizontal?'0px':(spin*5)+'px');
+  rollStyle?.setProperty('--roll-quarter-arc-y',horizontal?'-6px':'0px');
   const p=pos.current;
-  dodge.current={x:p.x,y:p.y,dx,dy,start:performance.now(),duration:360,distance:136};
+  dodge.current={x:p.x,y:p.y,dx,dy,start:performance.now(),duration:420,distance:152};
   target.current=null;
   if(seat.current){seat.current=null;setSeated(false);}
   setRolling(true);setWalking(false);wake();

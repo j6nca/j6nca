@@ -2,11 +2,10 @@ export const desktopSpine=1440, mobileSpine=360;
 const main=[['hello-world','Hello World',180],['career','Work',980],['projects','Projects',1380],['life','Hobbies',1780],['contact','Contact',2180]];
 const work=[['work-stackadapt','StackAdapt'],['work-tempo','Tempo Software'],['work-timeplay','TimePlay']];
 export const projectTree=[
- {id:'writing',title:'Blog',projects:[['nebula-md','Nebula MD']]},
  {id:'homelab',title:'Homelab',children:[
   {id:'observability',title:'Observability',projects:[['beacon','Beacon']]},
-  {id:'ai',title:'AI',projects:[['herdr-idle','herdr-idle']]},
-  {id:'kubernetes',title:'Kubernetes',projects:[['seaglass','Seaglass'],['kube-cats','Kube Cats']]}
+  {id:'ai',title:'AI',projects:[['orca-idle','orca-idle']]},
+  {id:'kubernetes',title:'Kubernetes',projects:[['kube-cats','Kube Cats']]}
  ]},
  {id:'tools',title:'Tools',projects:[['keeb-test','keeb.test']]}
 ];

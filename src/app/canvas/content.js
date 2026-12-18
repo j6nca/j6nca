@@ -5,14 +5,14 @@ export const content={
  ai:{title:'AI',text:'Experiments with AI agents and their workflows.'},
  kubernetes:{title:'Kubernetes',text:'Tools for exploring and visualizing Kubernetes clusters.'},
  beacon:{title:'Beacon',text:'Open-source alerting and on-call platform with routing, schedules, escalation and acknowledgement.',links:[['GitHub','https://github.com/thanoslabs/beacon']]},
- 'herdr-idle':{title:'herdr-idle',text:'A playful idle RPG layout for Herdr that turns coding agents into a pixel-art raid party.',links:[['GitHub','https://github.com/thanoslabs/herdr-idle']]},
+ 'orca-idle':{title:'orca-idle',text:'A playful idle RPG layout for Orca that turns coding agents into a pixel-art raid party.',links:[['GitHub','https://github.com/thanoslabs/orca-idle']]},
  contributions:{title:'GitHub contributions',text:'A year of building, experimenting and contributing.',contributions:true,links:[['View GitHub profile','https://github.com/j6nca']]},
  'hello-world':{title:'Hello World',text:"Hello, I'm Jonathan. I'm a site reliability engineer based in Toronto who enjoys building reliable systems, useful tools, and the occasional unexpected thing.",details:['Explore my little corner of the internet. Walk through the canvas or select a destination.']},
  career:{title:'Work',text:'Most days I work on infrastructure, observability, and developer experience.',links:[['View résumé','/resume']]},
  homelab:{title:'Homelab',text:'A place to experiment with Kubernetes, self-hosting and observability.',links:[['Explore the cluster repository','https://github.com/j6nca/homelab-cluster']]},
  projects:{title:"Things I've built.",text:'Explore the branches for individual open-source tools and experiments.',links:[['More on GitHub','https://github.com/j6nca']]},
  writing:{title:'Blog',text:'Thoughts on engineering, building things, and whatever else catches my curiosity.',links:[['Read the blog','https://blog.j6n.ca']]},
- life:{title:'Hobbies',text:'Curiosity is the common thread. I enjoy espresso, guitar, keyboards, games, cooking and experimenting with my homelab.'},
+ life:{title:'Hobbies',text:'Curiosity is the common thread. I enjoy espresso, guitar, keyboards, games, cooking and experimenting with my homelab.',links:[['Read more about my hobbies on my blog','https://blog.j6n.ca']]},
  contact:{title:"Let's connect.",text:'Find me around the web.',links:[['Email','mailto:me@j6n.ca'],['GitHub','https://github.com/j6nca'],['LinkedIn','https://linkedin.com/in/j6n']]},
 "work-stackadapt":{"title":"StackAdapt","text":"Senior DevOps Engineer (Observability and Internal Services) · 2024–Present","links":[["View résumé","/resume"]]},
 "work-tempo":{"title":"Tempo Software","text":"SRE II · 2022–2024","links":[["View résumé","/resume"]]},
@@ -160,5 +160,5 @@ for(const [id,name] of Object.entries(employers)){const job=resume.work.find(j=>
 content["seaglass"].media={type:'image',src:'/images/projects/seaglass.webp',alt:"Seaglass Kubernetes pod resource table"};
 content["kube-cats"].media={type:'image',src:'/images/projects/kube-cats.webp',alt:"Pixel cats representing Kubernetes workloads"};
 content["nebula-md"].media={type:'image',src:'/images/projects/nebula-md.webp',alt:"Full Nebula MD knowledge graph"};
-content["herdr-idle"].media={type:'image',src:'/images/projects/herdr-idle.webp',alt:"Agent raid party battling a dragon"};
+content["orca-idle"].media={type:'image',src:'/images/projects/orca-idle.webp',alt:"Agent raid party battling a dragon"};
 content["keeb-test"].media={type:'image',src:'/images/projects/keeb-test.jpg',alt:"A dark 60% keyboard and typing hands on a wooden desk"};
