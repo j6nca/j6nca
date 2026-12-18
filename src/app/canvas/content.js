@@ -23,7 +23,8 @@ export const content={
 "work-rave":{"title":"Rave","text":"Backend Engineer Intern · 2017–2017","links":[["View résumé","/resume"]]},
 "seaglass":{"title":"Seaglass","text":"A thoughtful terminal interface for exploring Kubernetes.","links":[["GitHub","https://github.com/thanoslabs/seaglass"]]},
 "nebula-md":{"title":"Nebula MD","text":"A connected space for ideas, notes, and discovery.","links":[["GitHub","https://github.com/thanoslabs/nebula-md"]]},
-"kube-cats":{"title":"Kube Cats","text":"A playful way to see what is happening inside a cluster.","links":[["GitHub","https://github.com/j6nca/kube-cats"]]}
+"kube-cats":{"title":"Kube Cats","text":"A playful way to see what is happening inside a cluster.","links":[["GitHub","https://github.com/j6nca/kube-cats"]]},
+"keeb-test":{"title":"keeb.test","text":"A small, tactile keyboard tester set on a wooden desk. Press keys on the 3D keyboard or your own keyboard to compare recorded switch sounds.","links":[["Open keeb.test","https://keebs.j6n.dev"],["GitHub","https://github.com/thanoslabs/keeb-test"]]}
 };
 
 const expanded = {
@@ -109,6 +110,31 @@ const expanded = {
       ]
     ]
   },
+  "keeb-test": {
+    "tags": [
+      "Three.js",
+      "Web Audio",
+      "Keyboards"
+    ],
+    "details": [
+      "A browser-based keyboard tester with a modeled ANSI 60% keyboard, switch sound profiles and a session-only key trail."
+    ],
+    "highlights": [
+      "Press keys on the 3D model or a physical keyboard",
+      "Compare recorded switch sounds with small sample variation",
+      "Optional Wooting analog travel over WebHID"
+    ],
+    "links": [
+      [
+        "Open keeb.test",
+        "https://keebs.j6n.dev"
+      ],
+      [
+        "GitHub",
+        "https://github.com/thanoslabs/keeb-test"
+      ]
+    ]
+  },
   "career": {
     "tags": [
       "Site reliability",
@@ -135,3 +161,4 @@ content["seaglass"].media={type:'image',src:'/images/projects/seaglass.webp',alt
 content["kube-cats"].media={type:'image',src:'/images/projects/kube-cats.webp',alt:"Pixel cats representing Kubernetes workloads"};
 content["nebula-md"].media={type:'image',src:'/images/projects/nebula-md.webp',alt:"Full Nebula MD knowledge graph"};
 content["herdr-idle"].media={type:'image',src:'/images/projects/herdr-idle.webp',alt:"Agent raid party battling a dragon"};
+content["keeb-test"].media={type:'image',src:'/images/projects/keeb-test.jpg',alt:"A dark 60% keyboard and typing hands on a wooden desk"};
