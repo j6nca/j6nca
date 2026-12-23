@@ -1,5 +1,7 @@
 import {useEffect,useRef} from 'react';
+import WordArt from './WordArt';
 import {helloGlobe} from './journey';
+import {intro} from './content';
 import {landParticles,rotation,settle,spring,waterParticles} from './globe.mjs';
 import styles from './canvas.module.css';
 
@@ -44,7 +46,7 @@ function drawFace(ctx,color,blink){
  ctx.beginPath();ctx.arc(0,(TUNE.smileBottom-TUNE.smile-TUNE.stroke/2)*R,TUNE.smile*R,.2*Math.PI,.8*Math.PI);ctx.stroke();
 }
 
-export default function HelloGlobe({node,theme,visited,onOpen}){
+export default function HelloGlobe({node,theme}){
  const canvas=useRef(null);
  useEffect(()=>{
   const el=canvas.current,ctx=el.getContext('2d');if(!ctx)return;
@@ -149,10 +151,11 @@ export default function HelloGlobe({node,theme,visited,onOpen}){
   };
  },[theme]);
  return <>
- <span className={styles.helloPort} data-visited={visited} style={{left:node.port,top:node.y}} aria-hidden="true"/>
- <button type="button" className={styles.hello} aria-label="Hello World" style={{left:node.x+helloGlobe.left,top:node.y-R,width:helloGlobe.x+R-helloGlobe.left,height:2*R}} data-pannable onClick={onOpen}>
- <svg className={styles.helloWord} viewBox="0 0 135 60" aria-hidden="true"><path d="M6 6V54M6 30H28M28 6V54M40 39H66A13 15 0 1 0 62 50M79 6V54M93 6V54"/><ellipse cx="117" cy="39" rx="13" ry="15"/></svg>
+ <span className={styles.helloPort} style={{left:node.right,top:node.y}} aria-hidden="true"/>
+ <h1 className={styles.hello} aria-label="Hello World" data-stop={node.id} style={{left:node.x+helloGlobe.left,top:node.y-R,width:helloGlobe.x+R-helloGlobe.left,height:2*R}}>
+ <WordArt text="Hello" scale={helloGlobe.scale} className={styles.helloWord}/>
  <canvas ref={canvas} className={styles.helloGlobe} style={{width:SIZE,height:SIZE}} aria-hidden="true"/>
- </button>
+ </h1>
+ <p className={styles.intro} style={{left:node.x+(helloGlobe.left+helloGlobe.x+R)/2,top:node.y+node.introTop}}>{intro}</p>
  </>;
 }
