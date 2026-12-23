@@ -23,7 +23,7 @@ Personal profile / portfolio site for j6nca (Jonathan Ng), a DevOps engineer. A 
 - `src/app/lib/resume.ts` — `getResume()` reads `resume.json` at build time, plus `formatDate`/`formatRange`. `page.tsx` composes the landing sections from this data, so `resume.json` drives both `/` and `/resume`.
 - Landing page design system (dark theme, animated gradient mesh, glass cards, `.reveal` scroll animations, scroll-driven progress bar) lives in `globals.css`; `/resume` styling stays scoped under `.resume` in `resume.css`.
 - `src/app/canvas/HelloGlobe.jsx` — the "Hello World" particle globe on `/`: look-and-feel knobs in `TUNE`, colors in the `--globe-*` variables of `canvas.module.css`. Its continents are hand-placed pills in `continents.mjs`.
-- `src/app/canvas/MainWord.jsx` — the other main-line stops (Work, Projects, Hobbies, Contact): words with no panel, drawn from the glyphs in `lettering.mjs`, with small links from `wordLinks` in `content.js` (the line under the globe is `intro`). Only cards off the main line have panels.
+- `src/app/canvas/MainWord.jsx` — the other main-line stops (Work, Projects, Hobbies, Contact): words with no panel, set in bold Inter (sizes and measured widths are in `journey.js`), with small links from `wordLinks` in `content.js` (the line under the globe is `intro`). Only cards off the main line have panels.
 - `src/app/resume/` — `/resume` route, `resume.css`, and `resume.json` (source of truth for resume content)
 - `public/` — static assets; `public/resume.json` is a symlink to `src/app/resume/resume.json`
 - `.github/workflows/` — `nextjs.yml` (build/deploy), `metrics.yml`, `update_profile_stats.yml`
