@@ -1,20 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {landParticles,rotation,spring,spherePoint} from './globe.mjs';
-import {POINTS,LAND} from './land.mjs';
+import {isLand,landParticles,rotation,spring} from './globe.mjs';
+import {CONTINENTS,PILL_HEIGHT} from './continents.mjs';
 import {pack,helloGlobe} from './journey.js';
 
-const bytes=atob(LAND);
-function isLand(lat,lon){
- let best=0,distance=Infinity;
- for(let i=0;i<POINTS;i++){const p=spherePoint(i,POINTS),d=Math.hypot(p.lat-lat,(((p.lon-lon+540)%360)-180)*Math.cos(lat*Math.PI/180));if(d<distance){distance=d;best=i}}
- return !!(bytes.charCodeAt(best>>3)>>(best&7)&1);
-}
-test('particles cover land only',()=>{
- for(const [lat,lon] of [[45,-100],[-10,-55],[20,10],[60,100],[-25,135],[-85,0],[72,-40]])assert.ok(isLand(lat,lon),lat+','+lon);
- for(const [lat,lon] of [[0,-150],[30,-45],[-30,-15],[-20,80],[-55,-130]])assert.ok(!isLand(lat,lon),lat+','+lon);
- const share=landParticles().length/POINTS;
- assert.ok(share>.26&&share<.32);
+test('dots fill the continent pills and leave the ocean empty',()=>{
+ for(const [lat,lon] of [[45,-100],[-10,-55],[20,10],[60,100],[-25,130]])assert.ok(isLand(lat,lon),lat+','+lon);
+ for(const [lat,lon] of [[0,-150],[30,-45],[-30,-15],[-20,80],[-55,-130],[-85,0]])assert.ok(!isLand(lat,lon),lat+','+lon);
+ const dots=landParticles();
+ assert.ok(dots.length>3000&&dots.length<9000);
+ for(const p of dots)assert.ok(Math.abs(Math.hypot(p.x,p.y,p.z)-1)<1e-9);
+});
+test('pills have round ends and valid spans',()=>{
+ const half=PILL_HEIGHT/2,[lat,west]=CONTINENTS.southAmerica.at(-1);
+ assert.ok(isLand(lat,west+.5)&&!isLand(lat-half+.2,west+.5));
+ assert.ok(isLand(67.5,-178)); // The easternmost pill runs past the date line.
+ for(const [,w,e] of Object.values(CONTINENTS).flat())assert.ok(e>w&&w>=-180&&e-w<360);
 });
 test('rotation faces the requested longitude and keeps north up',()=>{
  const at=(lat,lon)=>{const a=lat*Math.PI/180,o=lon*Math.PI/180;return {x:Math.cos(a)*Math.sin(o),y:Math.sin(a),z:Math.cos(a)*Math.cos(o)}};
