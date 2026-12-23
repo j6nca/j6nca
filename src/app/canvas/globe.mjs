@@ -7,18 +7,12 @@ export function spherePoint(i,total){
  const z=1-(2*i+1)/total;
  return {lat:Math.asin(z)/RAD,lon:((i*GOLDEN/RAD)%360)-180};
 }
-export function biome(lat,lon){
- if(lat<-60||lat>70||(lat>59&&lon>-56&&lon<-18))return 'ice';
- const box=(s,n,w,e)=>lat>s&&lat<n&&lon>w&&lon<e;
- if(box(15,32,-18,60)||box(24,34,60,73)||box(37,46,55,108)||box(-31,-19,116,143)||box(-29,-17,12,25)||box(23,38,-117,-101)||box(-29,-18,-72,-66))return 'sand';
- return lat>50||Math.abs(lat)<13?'forest':'grass';
-}
 export function landParticles(){
  const bytes=atob(LAND),list=[];
  for(let i=0;i<POINTS;i++)if(bytes.charCodeAt(i>>3)>>(i&7)&1){
   const {lat,lon}=spherePoint(i,POINTS),c=Math.cos(lat*RAD);
   // Unit vector with lon 0 facing the viewer: x right, y up, z towards viewer.
-  list.push({x:c*Math.sin(lon*RAD),y:Math.sin(lat*RAD),z:c*Math.cos(lon*RAD),biome:biome(lat,lon),ox:0,oy:0,vx:0,vy:0});
+  list.push({x:c*Math.sin(lon*RAD),y:Math.sin(lat*RAD),z:c*Math.cos(lon*RAD),ice:lat>68||lat<-60,ox:0,oy:0,vx:0,vy:0});
  }
  return list;
 }

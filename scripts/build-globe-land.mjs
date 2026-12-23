@@ -3,7 +3,7 @@
 //   node scripts/build-globe-land.mjs ne_110m_land.geojson [points]
 import {readFile,writeFile} from 'node:fs/promises';
 import {spherePoint} from '../src/app/canvas/globe.mjs';
-const [file,count='6000']=process.argv.slice(2);
+const [file,count='3000']=process.argv.slice(2);
 if(!file)throw Error('Usage: node scripts/build-globe-land.mjs <ne_110m_land.geojson> [points]');
 const total=Number(count);
 const polygons=JSON.parse(await readFile(file,'utf8')).features.flatMap(f=>f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates);

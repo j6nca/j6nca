@@ -8,27 +8,22 @@ const {r:R}=helloGlobe,SIZE=2*R+64,C=SIZE/2; // Margin leaves room for scattered
 const TUNE={
  start:-72, // Longitude facing the viewer on load, and in the reduced-motion still.
  speed:9, // Idle spin, degrees per second.
- dot:1.75,farDot:.75, // Particle radii for near-side and far-side land.
+ dot:2.35, // Land dot radius. Dot count is set by scripts/build-globe-land.mjs.
  reach:30,push:2600, // Pointer scatter radius and strength.
- face:.8, // Face scale.
+ eyeX:.36,eyeY:.11,eye:.065, // Eye offset from the globe center and radius, in globe radii.
+ smile:.12,smileY:.07,stroke:.042, // Smile radius, height and line width, in globe radii.
 };
-const BIOMES=['ice','forest','grass','sand'];
 
-function drawFace(ctx,colors,{happy,blink,look}){
- const eye=R*.29,y=-R*.06;
- ctx.lineCap='round';ctx.lineJoin='round';
- const mouth=()=>{ctx.beginPath();if(happy){ctx.moveTo(-15,13);ctx.quadraticCurveTo(0,16,15,13);ctx.bezierCurveTo(14,33,-14,33,-15,13);ctx.closePath()}else{ctx.moveTo(-12,14);ctx.quadraticCurveTo(0,27,12,14)}};
- const eyes=grow=>{for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*eye,y,7+grow,Math.max(1.4,9.5*blink)+grow,0,0,Math.PI*2);ctx.fill()}};
- const cheeks=grow=>{for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*(eye+13),y+15,6.5+grow,4.2+grow,0,0,Math.PI*2);ctx.fill()}};
- // Sticker-like halo keeps the face readable over any continent.
- ctx.fillStyle=ctx.strokeStyle=colors.halo;eyes(3);cheeks(2);ctx.lineWidth=happy?6:10;mouth();if(happy)ctx.fill();ctx.stroke();
- ctx.fillStyle=colors.cheek;cheeks(0);
- ctx.fillStyle=ctx.strokeStyle=colors.face;eyes(0);
- ctx.lineWidth=4.2;mouth();
- if(happy){
-  ctx.fill();ctx.save();ctx.clip();ctx.fillStyle=colors.tongue;ctx.beginPath();ctx.ellipse(0,30,9,7,0,0,Math.PI*2);ctx.fill();ctx.restore();
- }else ctx.stroke();
- if(blink>.5){ctx.fillStyle=colors.glint;for(const s of [-1,1]){ctx.beginPath();ctx.arc(s*eye+look.x*2.6-1,y+look.y*3-2.6,2.7,0,Math.PI*2);ctx.fill()}}
+// Land dots shrink away around the eyes and smile so the face stays readable.
+function clearance(x,y){
+ const eyes=Math.hypot(Math.abs(x)-TUNE.eyeX*R,y-TUNE.eyeY*R)-TUNE.eye*R;
+ const smile=Math.hypot(x,y-(TUNE.smileY+TUNE.smile*.7)*R)-TUNE.smile*R;
+ return Math.max(0,Math.min(1,(Math.min(eyes,smile)-2)/5));
+}
+function drawFace(ctx,color,blink){
+ ctx.fillStyle=ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineWidth=TUNE.stroke*R;
+ for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*TUNE.eyeX*R,TUNE.eyeY*R,TUNE.eye*R,TUNE.eye*R*blink,0,0,Math.PI*2);ctx.fill()}
+ ctx.beginPath();ctx.arc(0,TUNE.smileY*R,TUNE.smile*R,.2*Math.PI,.8*Math.PI);ctx.stroke();
 }
 
 export default function HelloGlobe({node,theme,visited,onOpen}){
@@ -40,8 +35,8 @@ export default function HelloGlobe({node,theme,visited,onOpen}){
   const look={x:0,y:0};
   let colors,lon=TUNE.start,frame=0,last=0,clock=0,visible=false,cursor=null;
   function readColors(){
-   const css=getComputedStyle(el),get=name=>css.getPropertyValue('--globe-'+name).trim();
-   colors={face:get('face'),halo:css.getPropertyValue('--bg').trim(),cheek:get('cheek'),tongue:get('tongue'),glint:get('glint'),far:get('far'),lit:BIOMES.map(get),shade:BIOMES.map(b=>get(b+'-shade'))};
+   const css=getComputedStyle(el),get=name=>css.getPropertyValue(name).trim();
+   colors={face:get('--ink'),land:get('--globe-land'),ice:get('--globe-ice')};
   }
   function resize(){
    // The world zooms up to 2x through a CSS transform, so render above CSS resolution.
@@ -56,25 +51,24 @@ export default function HelloGlobe({node,theme,visited,onOpen}){
   }
   function draw(dt){
    const turn=rotation(lon),pointer=dt?localPointer():null;
-   const far=new Path2D(),lit=BIOMES.map(()=>new Path2D()),shade=BIOMES.map(()=>new Path2D());
+   const aim=pointer?Math.max(R,Math.hypot(pointer.x,pointer.y)):1,ease=1-Math.exp(-8*dt);
+   look.x+=((pointer?pointer.x/aim*3.5:0)-look.x)*ease;look.y+=((pointer?pointer.y/aim*3:0)-look.y)*ease;
+   const land=new Path2D(),ice=new Path2D();
    for(const p of particles){
     const v=turn(p),x=v.x*R,y=-v.y*R;
     if(dt)spring(p,x,y,pointer,dt,TUNE.reach,TUNE.push);
-    const px=x+p.ox,py=y+p.oy,front=v.z>0;
-    const size=front?TUNE.dot*(.62+.38*v.z):TUNE.farDot;
-    // A hard-edged shadow crescent, rather than a gradient, gives the flat look.
-    const path=front?(v.x*.62-v.y*.5+v.z*-.6>.12?shade:lit)[BIOMES.indexOf(p.biome)]:far;
-    path.moveTo(px+size,py);path.arc(px,py,size,0,Math.PI*2);
+    if(v.z<=0)continue; // Far-side land stays hidden.
+    const px=x+p.ox,py=y+p.oy;
+    // Dots are one size, growing in at the horizon so they do not pop.
+    const size=TUNE.dot*Math.min(1,v.z*8)*clearance(px-look.x,py-look.y);
+    if(size<.1)continue;
+    const path=p.ice?ice:land;path.moveTo(px+size,py);path.arc(px,py,size,0,Math.PI*2);
    }
    const k=el.width/SIZE;
    ctx.setTransform(k,0,0,k,C*k,C*k);ctx.clearRect(-C,-C,SIZE,SIZE);
-   ctx.fillStyle=colors.far;ctx.fill(far);
-   BIOMES.forEach((_,i)=>{ctx.fillStyle=colors.lit[i];ctx.fill(lit[i]);ctx.fillStyle=colors.shade[i];ctx.fill(shade[i])});
-   const aim=pointer?Math.max(60,Math.hypot(pointer.x,pointer.y)):1,ease=1-Math.exp(-8*dt);
-   look.x+=((pointer?pointer.x/aim:0)-look.x)*ease;look.y+=((pointer?pointer.y/aim:0)-look.y)*ease;
-   const phase=clock%4.6,blink=phase>4.4?Math.abs(phase-4.5)*10:1;
-   ctx.scale(TUNE.face,TUNE.face);
-   drawFace(ctx,colors,{happy:!!pointer&&Math.hypot(pointer.x,pointer.y)<R,blink,look});
+   ctx.fillStyle=colors.land;ctx.fill(land);ctx.fillStyle=colors.ice;ctx.fill(ice);
+   const phase=clock%4.6,blink=phase>4.4?Math.max(.12,Math.abs(phase-4.5)*10):1;
+   ctx.translate(look.x,look.y);drawFace(ctx,colors.face,blink);
   }
   function tick(t){
    const dt=last?Math.min((t-last)/1000,1/30):1/60;last=t;clock+=dt;
