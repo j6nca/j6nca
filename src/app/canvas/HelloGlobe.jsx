@@ -16,6 +16,7 @@ const TUNE={
  glow:8,glowGrow:9, // Land glow radius at the horizon, and how much it grows facing the viewer.
  glowEvery:3, // Only every third dot glows, three times as strongly. It looks the same and is much cheaper.
  glowAlpha:{lighter:.033,'source-over':.03}, // Strength per dot, by the theme's --globe-blend.
+ hazeParts:{touch:4,mouse:2}, // Frames each redraw of the blurred layers is spread over. More is cheaper, but follows the pointer later.
  dot:.45,dotGrow:.75,jitter:2.2, // Land speck radius, growth facing the viewer, and scatter from the grid.
  land:{reach:30,push:2600,pull:110,drag:11}, // Pointer scatter; see spring() in globe.mjs.
  puff:{reach:31,push:1600,pull:72,drag:7.7},
@@ -31,6 +32,19 @@ function blurredDot(rgb){
  const el=layer(64),ctx=el.getContext('2d'),fade=ctx.createRadialGradient(32,32,0,32,32,32);
  fade.addColorStop(0,`rgba(${rgb},1)`);fade.addColorStop(.45,`rgba(${rgb},.45)`);fade.addColorStop(1,`rgba(${rgb},0)`);
  ctx.fillStyle=fade;ctx.fillRect(0,0,64,64);return el;
+}
+// A blurred layer that is stamped out of sight while the last finished one shows.
+function blurredLayer(){
+ let front=layer(SIZE*HAZE_RATIO).getContext('2d'),back=layer(SIZE*HAZE_RATIO).getContext('2d');
+ return {
+  begin(blend){
+   back.setTransform(1,0,0,1,0,0);back.globalAlpha=1;back.globalCompositeOperation='source-over';back.clearRect(0,0,back.canvas.width,back.canvas.height);
+   back.setTransform(HAZE_RATIO,0,0,HAZE_RATIO,C*HAZE_RATIO,C*HAZE_RATIO);back.globalCompositeOperation=blend;
+  },
+  stamp(sprite,x,y,r,alpha){back.globalAlpha=alpha;back.drawImage(sprite,x-r,y-r,r*2,r*2)},
+  swap(){[front,back]=[back,front]},
+  show(ctx,blend){ctx.globalCompositeOperation=blend;ctx.drawImage(front.canvas,-C,-C,SIZE,SIZE);ctx.globalCompositeOperation='source-over'}
+ };
 }
 // Collects round specks and fills them in a few passes of similar opacity.
 function speckBatch(){
@@ -51,10 +65,11 @@ export default function HelloGlobe({node,theme}){
  useEffect(()=>{
   const el=canvas.current,ctx=el.getContext('2d');if(!ctx)return;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),dark=window.matchMedia('(prefers-color-scheme: dark)');
-  const land=landParticles(),water=waterParticles(TUNE.puffs,TUNE.specks);
-  const haze=layer(SIZE*HAZE_RATIO),hazeCtx=haze.getContext('2d');
+  const land=landParticles(),particles=waterParticles(TUNE.puffs,TUNE.specks);
+  const water={puffs:particles.filter(p=>p.puff),specks:particles.filter(p=>!p.puff)};
+  const puffs=blurredLayer(),glow=blurredLayer(),hazeParts=window.matchMedia('(pointer: coarse)').matches?TUNE.hazeParts.touch:TUNE.hazeParts.mouse;
   const look={x:0,y:0};
-  let colors,lon=TUNE.start,frame=0,last=0,clock=0,visible=false,cursor=null;
+  let colors,lon=TUNE.start,frame=0,last=0,clock=0,visible=false,cursor=null,part=0,pose=null;
   function readColors(){
    const css=getComputedStyle(el),get=name=>css.getPropertyValue(name).trim();
    colors={face:get('--globe-face'),land:get('--globe-land'),speck:get('--globe-speck'),puff:blurredDot(get('--globe-haze')),glow:blurredDot(get('--globe-glow')),blend:get('--globe-blend')};
@@ -62,47 +77,56 @@ export default function HelloGlobe({node,theme}){
   function resize(){
    // The world zooms up to 2x through a CSS transform, so render above CSS resolution.
    const ratio=Math.min(4,(window.devicePixelRatio||1)*2),size=Math.round(SIZE*ratio);
-   if(el.width!==size)el.width=el.height=size;
-   draw(0);
+   if(el.width!==size){el.width=el.height=size;draw(0)} // Setting the size clears the canvas.
   }
   function localPointer(){
    if(!cursor)return null;
    const box=el.getBoundingClientRect(),k=SIZE/box.width;
    return {x:(cursor.x-box.left)*k-C,y:(cursor.y-box.top)*k-C};
   }
-  // Draws one blurred layer through `paint`, then lays it over the globe.
-  function blurred(blend,paint){
-   hazeCtx.setTransform(1,0,0,1,0,0);hazeCtx.globalAlpha=1;hazeCtx.globalCompositeOperation='source-over';hazeCtx.clearRect(0,0,haze.width,haze.height);
-   hazeCtx.setTransform(HAZE_RATIO,0,0,HAZE_RATIO,C*HAZE_RATIO,C*HAZE_RATIO);hazeCtx.globalCompositeOperation=blend;
-   paint((sprite,x,y,r,alpha)=>{hazeCtx.globalAlpha=alpha;hazeCtx.drawImage(sprite,x-r,y-r,r*2,r*2)});
-   ctx.globalCompositeOperation=blend;ctx.drawImage(haze,-C,-C,SIZE,SIZE);ctx.globalCompositeOperation='source-over';
+  // Stamps part of the blurred water and land glow onto the hidden layers, and shows them once complete.
+  // Spreading the work over frames keeps phones smooth. Every stamp in a layer has one color, so order does not matter.
+  function drawHaze(parts,pointer,dt){
+   if(!part){
+    // Aim for the middle of the time these layers will be on screen, so they stay in step with the specks.
+    pose={turn:rotation(lon-TUNE.speed*dt*parts*1.5),clock};
+    puffs.begin('source-over');glow.begin(colors.blend);
+   }
+   const {turn,clock:time}=pose;
+   for(let i=part;i<water.puffs.length;i+=parts){
+    const p=water.puffs[i],v=turn(p);
+    if(v.z<=0){settle(p);continue}
+    const wander=Math.sin(time*.6+p.phase)*TUNE.drift*UNIT,x=v.x*R+wander,y=-v.y*R+wander*.6;
+    if(dt)for(let n=0;n<parts;n++)spring(p,x,y,pointer,dt,TUNE.puff);
+    puffs.stamp(colors.puff,x+p.ox,y+p.oy,p.size*UNIT,p.alpha*Math.min(1,v.z*3.5)*(.3+v.z*.9)); // Thins out into a soft edge.
+   }
+   for(let i=part*TUNE.glowEvery;i<land.length;i+=parts*TUNE.glowEvery){
+    const p=land[i],v=turn(p);
+    if(v.z>0)glow.stamp(colors.glow,v.x*R+p.ox,-v.y*R+p.oy,(TUNE.glow+TUNE.glowGrow*v.z)*UNIT,TUNE.glowAlpha[colors.blend]*TUNE.glowEvery*(.3+.7*v.z));
+   }
+   part=(part+1)%parts;
+   if(!part){puffs.swap();glow.swap()}
   }
-  function drawWater(turn,pointer,dt){
+  function drawWaterSpecks(turn,pointer,dt){
    const specks=speckBatch();
-   blurred('source-over',stamp=>{
-    for(const p of water){
-     const v=turn(p);
-     if(v.z<=0){settle(p);continue}
-     const wander=Math.sin(clock*.6+p.phase)*TUNE.drift*UNIT,x=v.x*R+wander,y=-v.y*R+wander*.6;
-     if(dt)spring(p,x,y,pointer,dt,p.puff?TUNE.puff:TUNE.speck);
-     const alpha=p.alpha*Math.min(1,v.z*3.5)*(p.puff?.3+v.z*.9:.8); // Thins out into a soft edge.
-     if(p.puff)stamp(colors.puff,x+p.ox,y+p.oy,p.size*UNIT,alpha);else specks.add(x+p.ox,y+p.oy,p.size*UNIT,alpha);
-    }
-   });
+   for(const p of water.specks){
+    const v=turn(p);
+    if(v.z<=0){settle(p);continue}
+    const wander=Math.sin(clock*.6+p.phase)*TUNE.drift*UNIT,x=v.x*R+wander,y=-v.y*R+wander*.6;
+    if(dt)spring(p,x,y,pointer,dt,TUNE.speck);
+    specks.add(x+p.ox,y+p.oy,p.size*UNIT,p.alpha*Math.min(1,v.z*3.5)*.8);
+   }
    specks.fill(ctx,colors.speck);
   }
-  function drawLand(turn,pointer,dt){
+  function drawLandSpecks(turn,pointer,dt){
    const specks=speckBatch();
-   blurred(colors.blend,stamp=>{
-    land.forEach((p,i)=>{
-     const v=turn(p);
-     if(v.z<=0){settle(p);return} // Far-side land stays hidden.
-     const x=v.x*R,y=-v.y*R;
-     if(dt)spring(p,x,y,pointer,dt,TUNE.land);
-     if(i%TUNE.glowEvery===0)stamp(colors.glow,x+p.ox,y+p.oy,(TUNE.glow+TUNE.glowGrow*v.z)*UNIT,TUNE.glowAlpha[colors.blend]*TUNE.glowEvery*(.3+.7*v.z));
-     specks.add(x+p.ox+p.jitterX*TUNE.jitter*UNIT,y+p.oy+p.jitterY*TUNE.jitter*UNIT,(TUNE.dot+TUNE.dotGrow*v.z)*UNIT*p.scale,(.3+.55*Math.min(1,v.z*2))*(p.scale>1?1:.6));
-    });
-   });
+   for(const p of land){
+    const v=turn(p);
+    if(v.z<=0){settle(p);continue} // Far-side land stays hidden.
+    const x=v.x*R,y=-v.y*R;
+    if(dt)spring(p,x,y,pointer,dt,TUNE.land);
+    specks.add(x+p.ox+p.jitterX*TUNE.jitter*UNIT,y+p.oy+p.jitterY*TUNE.jitter*UNIT,(TUNE.dot+TUNE.dotGrow*v.z)*UNIT*p.scale,(.3+.55*Math.min(1,v.z*2))*(p.scale>1?1:.6));
+   }
    specks.fill(ctx,colors.land);
   }
   function draw(dt){
@@ -111,7 +135,9 @@ export default function HelloGlobe({node,theme}){
    look.x+=((pointer?pointer.x/aim*3.5:0)-look.x)*ease;look.y+=((pointer?pointer.y/aim*3:0)-look.y)*ease;
    const k=el.width/SIZE;
    ctx.setTransform(k,0,0,k,C*k,C*k);ctx.clearRect(-C,-C,SIZE,SIZE);
-   drawWater(turn,pointer,dt);drawLand(turn,pointer,dt);
+   if(dt)drawHaze(hazeParts,pointer,dt);else{part=0;drawHaze(1,null,0)} // Stills are drawn whole.
+   puffs.show(ctx,'source-over');drawWaterSpecks(turn,pointer,dt);
+   glow.show(ctx,colors.blend);drawLandSpecks(turn,pointer,dt);
    const phase=clock%4.6,blink=phase>4.4?Math.max(.12,Math.abs(phase-4.5)*10):1;
    ctx.translate(look.x,look.y);drawFace(ctx,colors.face,blink);
   }
@@ -125,7 +151,7 @@ export default function HelloGlobe({node,theme}){
    else if(!run&&frame){cancelAnimationFrame(frame);frame=0}
   }
   function motion(){
-   if(reduced.matches){lon=TUNE.start;clock=0;look.x=look.y=0;land.forEach(settle);water.forEach(settle);draw(0)}
+   if(reduced.matches){lon=TUNE.start;clock=0;look.x=look.y=0;land.forEach(settle);particles.forEach(settle);draw(0)}
    sync();
   }
   function recolor(){readColors();draw(0)}
