@@ -145,6 +145,7 @@ function date(value){if(!value||value.toLowerCase()==='present')return 'Present'
 for(const [id,name] of Object.entries(employers)){const job=resume.work.find(j=>j.name===name);if(!job)continue;Object.assign(content[id],{text:job.position,details:[date(job.startDate)+' – '+date(job.endDate)],highlights:job.highlights||[]});}
 
 // Locally hosted static project previews.
+content["beacon"].media={type:'image',src:'/images/projects/beacon.webp',alt:"Beacon home page with a particle campfire and a search bar"};
 content["seaglass"].media={type:'image',src:'/images/projects/seaglass.webp',alt:"Seaglass Kubernetes pod resource table"};
 content["kube-cats"].media={type:'image',src:'/images/projects/kube-cats.webp',alt:"Pixel cats representing Kubernetes workloads"};
 content["nebula-md"].media={type:'image',src:'/images/projects/nebula-md.webp',alt:"Full Nebula MD knowledge graph"};
