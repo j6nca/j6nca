@@ -11,19 +11,17 @@ const TUNE={
  dot:2.35, // Land dot radius. Dot count is set by scripts/build-globe-land.mjs.
  reach:30,push:2600, // Pointer scatter radius and strength.
  eyeX:.36,eyeY:.11,eye:.065, // Eye offset from the globe center and radius, in globe radii.
+ gap:.035, // Background-colored outline that keeps the face readable over land.
  smile:.12,smileY:.07,stroke:.042, // Smile radius, height and line width, in globe radii.
 };
 
-// Land dots shrink away around the eyes and smile so the face stays readable.
-function clearance(x,y){
- const eyes=Math.hypot(Math.abs(x)-TUNE.eyeX*R,y-TUNE.eyeY*R)-TUNE.eye*R;
- const smile=Math.hypot(x,y-(TUNE.smileY+TUNE.smile*.7)*R)-TUNE.smile*R;
- return Math.max(0,Math.min(1,(Math.min(eyes,smile)-2)/5));
-}
-function drawFace(ctx,color,blink){
- ctx.fillStyle=ctx.strokeStyle=color;ctx.lineCap='round';ctx.lineWidth=TUNE.stroke*R;
- for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*TUNE.eyeX*R,TUNE.eyeY*R,TUNE.eye*R,TUNE.eye*R*blink,0,0,Math.PI*2);ctx.fill()}
- ctx.beginPath();ctx.arc(0,TUNE.smileY*R,TUNE.smile*R,.2*Math.PI,.8*Math.PI);ctx.stroke();
+function drawFace(ctx,colors,blink){
+ ctx.lineCap='round';
+ for(const [color,grow] of [[colors.gap,TUNE.gap],[colors.face,0]]){
+  ctx.fillStyle=ctx.strokeStyle=color;ctx.lineWidth=(TUNE.stroke+grow*2)*R;
+  for(const s of [-1,1]){ctx.beginPath();ctx.ellipse(s*TUNE.eyeX*R,TUNE.eyeY*R,(TUNE.eye+grow)*R,(TUNE.eye*blink+grow)*R,0,0,Math.PI*2);ctx.fill()}
+  ctx.beginPath();ctx.arc(0,TUNE.smileY*R,TUNE.smile*R,.2*Math.PI,.8*Math.PI);ctx.stroke();
+ }
 }
 
 export default function HelloGlobe({node,theme,visited,onOpen}){
@@ -36,7 +34,7 @@ export default function HelloGlobe({node,theme,visited,onOpen}){
   let colors,lon=TUNE.start,frame=0,last=0,clock=0,visible=false,cursor=null;
   function readColors(){
    const css=getComputedStyle(el),get=name=>css.getPropertyValue(name).trim();
-   colors={face:get('--ink'),land:get('--globe-land'),ice:get('--globe-ice')};
+   colors={face:get('--ink'),gap:get('--bg'),land:get('--globe-land'),ice:get('--globe-ice')};
   }
   function resize(){
    // The world zooms up to 2x through a CSS transform, so render above CSS resolution.
@@ -60,15 +58,14 @@ export default function HelloGlobe({node,theme,visited,onOpen}){
     if(v.z<=0)continue; // Far-side land stays hidden.
     const px=x+p.ox,py=y+p.oy;
     // Dots are one size, growing in at the horizon so they do not pop.
-    const size=TUNE.dot*Math.min(1,v.z*8)*clearance(px-look.x,py-look.y);
-    if(size<.1)continue;
+    const size=TUNE.dot*Math.min(1,v.z*8);
     const path=p.ice?ice:land;path.moveTo(px+size,py);path.arc(px,py,size,0,Math.PI*2);
    }
    const k=el.width/SIZE;
    ctx.setTransform(k,0,0,k,C*k,C*k);ctx.clearRect(-C,-C,SIZE,SIZE);
    ctx.fillStyle=colors.land;ctx.fill(land);ctx.fillStyle=colors.ice;ctx.fill(ice);
    const phase=clock%4.6,blink=phase>4.4?Math.max(.12,Math.abs(phase-4.5)*10):1;
-   ctx.translate(look.x,look.y);drawFace(ctx,colors.face,blink);
+   ctx.translate(look.x,look.y);drawFace(ctx,colors,blink);
   }
   function tick(t){
    const dt=last?Math.min((t-last)/1000,1/30):1/60;last=t;clock+=dt;
