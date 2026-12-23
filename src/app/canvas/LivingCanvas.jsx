@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState,useRef} from 'react';
-import {layout,edges,worldWidth,worldHeight,mobileSpine,desktopSpine} from './journey';
+import {layout,edges,helloGlobe,worldWidth,worldHeight,mobileSpine,desktopSpine} from './journey';
 import {proximity,proximityDistance,ENTER_RANGE,EXIT_RANGE} from './proximity.mjs';
 import {content} from './content';
 import RackLighting,{nearbyLamps} from './RackLighting';
@@ -60,7 +60,9 @@ export default function LivingCanvas(){
  function clamp(){if(!mobile){const pad=v.clientWidth/2;cam.x=Math.max(v.clientWidth-width*cam.z-pad,Math.min(pad,cam.x));cam.y=bounds(cam.y,v.clientHeight,height,cam.z);return}if(cinematicRef.current&&!reduced.matches){cam.x=bounds(cam.x,v.clientWidth,width,cam.z);cam.y=bounds(cam.y,v.clientHeight,height,cam.z);return}cam.x=Math.min(Math.max(0,(v.clientWidth-width*cam.z)/2),Math.max(Math.min(0,v.clientWidth-width*cam.z),cam.x));cam.y=Math.min(Math.max(0,(v.clientHeight-height*cam.z)/2),Math.max(Math.min(0,v.clientHeight-height*cam.z),cam.y))}
  function follow(t){cameraFrame.current=0;if(!cam.follow||seat.current){resetMotion();return}const p=pos.current;if(cinematicRef.current&&!reduced.matches){const dt=sample?Math.max(.001,Math.min(.05,(t-sample.t)/1000)):1/60;const a=ease(9,dt);velocity.x+=((sample?(p.x-sample.x)/dt:0)-velocity.x)*a;velocity.y+=((sample?(p.y-sample.y)/dt:0)-velocity.y)*a;sample={x:p.x,y:p.y,t};const ox=cam.x,oy=cam.y;cam.x=cameraAxis(cam.x,p.x,velocity.x,visibleWidth(),cam.z,dt);cam.y=cameraAxis(cam.y,p.y,velocity.y,v.clientHeight,cam.z,dt);clamp();paint();if(frame.current||Math.abs(velocity.x)+Math.abs(velocity.y)>.15||Math.abs(cam.x-ox)+Math.abs(cam.y-oy)>.1)cameraFrame.current=requestAnimationFrame(follow);else resetMotion();return}resetMotion();const sx=p.x*cam.z+cam.x,sy=p.y*cam.z+cam.y;const usable=visibleWidth();const dx=!mobile?usable/2-sx:sx<usable*.35?usable*.35-sx:sx>usable*.65?usable*.65-sx:0;const dy=sy<v.clientHeight*.35?v.clientHeight*.35-sy:sy>v.clientHeight*.65?v.clientHeight*.65-sy:0;const oldX=cam.x,oldY=cam.y;const factor=reduced.matches?1:.2;cam.x+=Math.abs(dx)<1?dx:dx*factor;cam.y+=Math.abs(dy)<1?dy:dy*factor;clamp();paint();if(frame.current||Math.abs(cam.x-oldX)+Math.abs(cam.y-oldY)>.1)cameraFrame.current=requestAnimationFrame(follow)}
  function wakeCamera(){if(!cameraFrame.current)cameraFrame.current=requestAnimationFrame(follow)}
- function recenter(){resetMotion();cam.follow=true;cam.x=visibleWidth()/2-pos.current.x*cam.z;cam.y=v.clientHeight/2-pos.current.y*cam.z;clamp();paint();wakeCamera()}
+ // In short windows, start lower so the whole globe shows. Stays inside follow()'s 65% line, so the camera does not drift back.
+ function revealHello(){const n=nodesRef.current.find(n=>n.id==='hello-world');if(proximityDistance(pos.current,n)>ENTER_RANGE)return;const top=(n.y-helloGlobe.r-12)*cam.z+cam.y;cam.y+=Math.max(0,Math.min(-top,v.clientHeight*.65-(pos.current.y*cam.z+cam.y)))}
+ function recenter(){resetMotion();cam.follow=true;cam.x=visibleWidth()/2-pos.current.x*cam.z;cam.y=v.clientHeight/2-pos.current.y*cam.z;revealHello();clamp();paint();wakeCamera()}
  function scale(z,x=v.clientWidth/2,y=v.clientHeight/2){resetMotion();z=Math.max(.12,Math.min(2,z));cam.x=x-(x-cam.x)*z/cam.z;cam.y=y-(y-cam.y)*z/cam.z;cam.z=z;cam.follow=false;clamp();paint()}
  function wheel(e){e.preventDefault();const r=v.getBoundingClientRect();scale(cam.z*Math.exp(-e.deltaY*.001),e.clientX-r.left,e.clientY-r.top)}
  const pointers=new Map();let dragged=false,travel=0;
