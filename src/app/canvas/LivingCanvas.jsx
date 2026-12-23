@@ -6,6 +6,7 @@ import {content} from './content';
 import RackLighting,{nearbyLamps} from './RackLighting';
 import CoffeeStation,{coffeeNearby} from './CoffeeStation';
 import Props from './Props';
+import HelloGlobe from './HelloGlobe';
 import Printer from './Printer';
 import CatArt from './CatArt';
 import CardBody from './CardBody';
@@ -19,13 +20,13 @@ export default function LivingCanvas(){
  useEffect(()=>{const mq=window.matchMedia('(orientation: portrait), (pointer: coarse)');const sync=()=>setMobile(mq.matches);sync();mq.addEventListener('change',sync);return()=>mq.removeEventListener('change',sync)},[]);
  useEffect(()=>{setTheme(localStorage.getItem('canvas-theme')||'system')},[]);
  const viewport=useRef(null),world=useRef(null),player=useRef(null);
- const pos=useRef({x:100,y:1520}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
+ const pos=useRef({x:100,y:1535}),keys=useRef(new Set()),target=useRef(null),stick=useRef({x:0,y:0}),frame=useRef(0),last=useRef(0);
  const [facing,setFacing]=useState('down'),[walking,setWalking]=useState(false),[rolling,setRolling]=useState(false);
  const dodge=useRef(null);
  const direction=useRef('down');
  const [seated,setSeated]=useState(false),seat=useRef(null);
  const camera=useRef({x:0,y:0,z:1.35,follow:true}),cameraFrame=useRef(0);
- const cat=useRef(null),catPos=useRef({x:64,y:1540}),catNap=useRef(false),catHop=useRef(null);
+ const cat=useRef(null),catPos=useRef({x:64,y:1555}),catNap=useRef(false),catHop=useRef(null);
  const [visited,setVisited]=useState([]);
  const cinematicRef=useRef(false);
  const chapters=layout(mobile);
@@ -37,7 +38,7 @@ export default function LivingCanvas(){
  const [coffeeActive,setCoffeeActive]=useState(null);
  const [near,setNear]=useState(null),[selected,setSelected]=useState(null);
  function openNode(id,auto=false){automatic.current=auto;if(!auto){target.current=null;}panelRef.current=id;setSelected(id);setVisited(v=>v.includes(id)?v:[...v,id]);window.history.replaceState(null,'','#'+id)}
- function walkToNode(node){if(!node)return;openNode(node.id);target.current={x:node.x,y:node.y,nodeId:node.id};viewport.current?.dispatchEvent(new Event('canvasmove'))}
+ function walkToNode(node){if(!node)return;openNode(node.id);target.current={...(node.stand||{x:node.x,y:node.y}),nodeId:node.id};viewport.current?.dispatchEvent(new Event('canvasmove'))}
  function closeNode(){if(!panelRef.current)return;if(panelElement.current?.contains(document.activeElement))viewport.current?.focus({preventScroll:true});panelRef.current=null;setSelected(null);window.history.replaceState(null,'',window.location.pathname+window.location.search)}
  useEffect(()=>{const sync=()=>{const raw=window.location.hash.slice(1);const id=raw==='resume'?'career':raw==='start'||raw==='about'?'hello-world':raw;if(nodesRef.current.some(n=>n.id===id))openNode(id);else if(/^work-/.test(id)&&Object.prototype.hasOwnProperty.call(content,id))openNode('career');else{panelRef.current=null;setSelected(null)}};sync();window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);
  const panelElement=useRef(null),returnFocus=useRef(null);
@@ -176,10 +177,10 @@ export default function LivingCanvas(){
  return <main className={styles.shell} data-theme={theme}>
  <header className={styles.hud}><strong>j6n.</strong></header>
  <div className={styles.viewport} ref={viewport} tabIndex={0} role="region" aria-label="Interactive portfolio canvas. Use arrow keys or WASD to move, Space or Shift to dodge roll, or select a destination."><div ref={world} className={styles.world} style={{width,height}}>
- <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} data-visited={visited.includes(a)&&visited.includes(b)} d={'M'+p.x+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
+ <svg className={styles.edges} width={width} height={height} aria-hidden="true">{edges.map(([a,b])=>{const p=chapters.find(n=>n.id===a),q=chapters.find(n=>n.id===b);return <path key={a+b} data-visited={visited.includes(a)&&visited.includes(b)} d={'M'+(p.port??p.x)+' '+p.y+' L'+q.x+' '+q.y}/>})}</svg>
  <a href="/resume" className={styles.resumeTail} style={{left:lastWork.x,top:lastWork.y+resumeDirection*27,'--tail-direction':resumeDirection}} aria-label="View full résumé and earlier work experience"><span className={styles.resumeTailLine}/><span className={styles.resumeTailLabel}>More experience ↗</span></a>
  <RackLighting nodes={chapters} active={litLamps}/><CoffeeStation nodes={chapters} active={coffeeActive}/><Props nodes={chapters} seated={seated}/><Printer nodes={chapters}/>{chapters.filter(n=>n.prop).map(n=><button key={n.id} className={styles.deskHit} style={{left:n.x,top:n.y}} aria-label={n.title} onClick={()=>openNode(n.id)}/>)}
- {chapters.filter(n=>!n.prop&&!n.layoutOnly).map(n=><button key={n.id} className={styles.node} data-branch={!!n.branch} data-category={n.category||undefined} data-near={near===n.id} data-visited={visited.includes(n.id)} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.category&&<span className={styles.nodeCategory}>{n.category}</span>}<span>{n.title}</span></button>)}
+ {chapters.filter(n=>!n.prop&&!n.layoutOnly).map(n=>n.id==='hello-world'?<HelloGlobe key={n.id} node={n} theme={theme} visited={visited.includes(n.id)} onOpen={()=>openNode(n.id)}/>:<button key={n.id} className={styles.node} data-branch={!!n.branch} data-category={n.category||undefined} data-near={near===n.id} data-visited={visited.includes(n.id)} style={{left:n.x,top:n.y}} onClick={()=>openNode(n.id)}>{n.category&&<span className={styles.nodeCategory}>{n.category}</span>}<span>{n.title}</span></button>)}
  <div ref={cat} className={styles.cat} style={{transform:'translate('+catPos.current.x+'px,'+catPos.current.y+'px)'}} aria-hidden="true"><CatArt/><span className={styles.sleepZs}>{[0,1,2].map(i=><span key={i} style={{'--z-delay':i*.55+'s'}}>z</span>)}</span><span className={styles.entityTip}>Patches</span></div>
  <div ref={player} className={styles.player} data-seated={seated} data-rolling={rolling} aria-hidden="true"><Sprite sheet="/canvas/avatar.svg" facing={facing} walking={walking}/><span className={styles.entityTip}>Me!</span></div>
  </div></div>{near&&!selected&&!walking&&!rolling&&<button className={styles.prompt} onClick={()=>openNode(near)}>Explore {chapters.find(n=>n.id===near)?.title} · E</button>}{selected&&<aside ref={panelElement} tabIndex={-1} className={styles.panel} aria-labelledby="canvas-panel-title"><div className={styles.panelHeading}><h2 id="canvas-panel-title" aria-live="polite">{content[selected].title}</h2><button aria-label="Close information panel" onClick={()=>{if(target.current?.nodeId)target.current=null;closeNode();viewport.current?.focus({preventScroll:true})}}>×</button></div><div className={styles.panelBody} key={selected}><CardBody card={content[selected]}/></div><nav className={styles.panelNav} aria-label="Journey destinations"><button disabled={!previous} onClick={()=>previous&&walkToNode(previous)} aria-label={previous?`Previous: ${previous.title}`:"Previous destination"}>← Previous</button><span aria-label="Destination position">{selectedIndex+1} / {ordered.length}</span><button disabled={!next} onClick={()=>next&&walkToNode(next)} aria-label={next?`Next: ${next.title}`:"Next destination"}>Next →</button></nav></aside>}<div className={styles.controls}>WASD / arrows · Space or Shift to dodge · click or tap to walk</div><div id="canvas-joystick" className={styles.joystick} aria-hidden="true"><span/></div></main>

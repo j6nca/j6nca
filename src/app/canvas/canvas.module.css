@@ -161,3 +161,12 @@
 .printer .entityTip{top:-17px;left:50%}
 @media(hover:hover) and (pointer:fine){.printer > svg{pointer-events:auto}.printer:hover > svg{filter:drop-shadow(1px 0 0 var(--edge)) drop-shadow(-1px 0 0 var(--edge)) drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 -1px 0 var(--edge))}.printer:hover .entityTip{opacity:1}}
 
+
+/* Hello World: hand-drawn lettering plus a land-only particle globe, with no card. */
+.shell{--globe-face:#1d2560;--globe-glint:#fff;--globe-cheek:#ff7d8f;--globe-tongue:#ff6b6b;--globe-far:#c5cbe0;--globe-ice:#58bdf2;--globe-ice-shade:#3a86d8;--globe-forest:#0fae83;--globe-forest-shade:#0b7487;--globe-grass:#62c934;--globe-grass-shade:#1f9168;--globe-sand:#ffb01f;--globe-sand-shade:#ee6c3b}
+.shell[data-theme=dark]{--globe-face:#fff4dc;--globe-glint:#1d2560;--globe-cheek:#ff6f87;--globe-tongue:#ff6b6b;--globe-far:#3d4468;--globe-ice:#d5f3ff;--globe-ice-shade:#7fb4f5;--globe-forest:#16c79a;--globe-forest-shade:#128099;--globe-grass:#8ce04a;--globe-grass-shade:#2ba678;--globe-sand:#ffc642;--globe-sand-shade:#f57c48}
+@media(prefers-color-scheme:dark){.shell[data-theme=system]{--globe-face:#fff4dc;--globe-glint:#1d2560;--globe-cheek:#ff6f87;--globe-tongue:#ff6b6b;--globe-far:#3d4468;--globe-ice:#d5f3ff;--globe-ice-shade:#7fb4f5;--globe-forest:#16c79a;--globe-forest-shade:#128099;--globe-grass:#8ce04a;--globe-grass-shade:#2ba678;--globe-sand:#ffc642;--globe-sand-shade:#f57c48}}
+.hello{position:absolute;padding:0;border:0;background:none;color:var(--globe-face);cursor:pointer;border-radius:75px}
+.helloWord{position:absolute;left:0;top:50%;width:106px;height:47px;transform:translateY(-50%);fill:none;stroke:currentColor;stroke-width:9.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.helloGlobe{position:absolute;right:-32px;top:-32px;max-width:none;pointer-events:none}
+.helloPort{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--edge);transform:translate(-50%,-50%);pointer-events:none}
