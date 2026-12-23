@@ -21,7 +21,7 @@ function drawFace(ctx,color,blink){
 }
 
 export default function HelloGlobe({node,theme,visited,onOpen}){
- const canvas=useRef(null),press=useRef(null);
+ const canvas=useRef(null);
  useEffect(()=>{
   const el=canvas.current,ctx=el.getContext('2d');if(!ctx)return;
   const reduced=window.matchMedia('(prefers-reduced-motion: reduce)'),dark=window.matchMedia('(prefers-color-scheme: dark)');
@@ -30,7 +30,7 @@ export default function HelloGlobe({node,theme,visited,onOpen}){
   let colors,lon=TUNE.start,frame=0,last=0,clock=0,visible=false,cursor=null;
   function readColors(){
    const css=getComputedStyle(el),get=name=>css.getPropertyValue(name).trim();
-   colors={face:get('--globe-face'),land:get('--globe-land')};
+   colors={face:get('--globe-face'),land:get('--globe-land'),water:get('--globe-water')};
   }
   function resize(){
    // The world zooms up to 2x through a CSS transform, so render above CSS resolution.
@@ -59,6 +59,7 @@ export default function HelloGlobe({node,theme,visited,onOpen}){
    }
    const k=el.width/SIZE;
    ctx.setTransform(k,0,0,k,C*k,C*k);ctx.clearRect(-C,-C,SIZE,SIZE);
+   ctx.fillStyle=colors.water;ctx.beginPath();ctx.arc(0,0,helloGlobe.water,0,Math.PI*2);ctx.fill();
    ctx.fillStyle=colors.land;ctx.fill(land);
    const phase=clock%4.6,blink=phase>4.4?Math.max(.12,Math.abs(phase-4.5)*10):1;
    ctx.translate(look.x,look.y);drawFace(ctx,colors.face,blink);
@@ -96,11 +97,9 @@ export default function HelloGlobe({node,theme,visited,onOpen}){
    reduced.removeEventListener('change',motion);dark.removeEventListener('change',recolor);
   };
  },[theme]);
- // Playing with the particles by dragging should not also open the panel.
- function click(e){const p=press.current;press.current=null;if(e.detail&&p&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>6)return;onOpen()}
  return <>
  <span className={styles.helloPort} data-visited={visited} style={{left:node.port,top:node.y}} aria-hidden="true"/>
- <button type="button" className={styles.hello} aria-label="Hello World" style={{left:node.x+helloGlobe.left,top:node.y-R,width:helloGlobe.x+R-helloGlobe.left,height:2*R}} onPointerDown={e=>{press.current={x:e.clientX,y:e.clientY}}} onClick={click}>
+ <button type="button" className={styles.hello} aria-label="Hello World" style={{left:node.x+helloGlobe.left,top:node.y-R,width:helloGlobe.x+R-helloGlobe.left,height:2*R}} data-pannable onClick={onOpen}>
  <svg className={styles.helloWord} viewBox="0 0 135 60" aria-hidden="true"><path d="M6 6V54M6 30H28M28 6V54M40 39H66A13 15 0 1 0 62 50M79 6V54M93 6V54"/><ellipse cx="117" cy="39" rx="13" ry="15"/></svg>
  <canvas ref={canvas} className={styles.helloGlobe} style={{width:SIZE,height:SIZE}} aria-hidden="true"/>
  </button>

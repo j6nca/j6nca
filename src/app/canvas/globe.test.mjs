@@ -34,7 +34,7 @@ test('particles are pushed from the pointer, then spring back',()=>{
 test('the hello-world connector starts at the globe edge',()=>{
  for(const mobile of [false,true]){
   const n=pack(mobile).nodes.find(n=>n.id==='hello-world');
-  assert.equal(n.port,n.x+helloGlobe.x+helloGlobe.r);
-  assert.ok(n.stand.y>n.y+helloGlobe.r);
+  assert.equal(n.port,n.x+helloGlobe.x+helloGlobe.water);
+  assert.ok(n.stand.y>n.y+helloGlobe.water);
  }
 });

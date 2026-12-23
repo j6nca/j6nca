@@ -1,8 +1,8 @@
 export const desktopSpine=1440, mobileSpine=360;
 const main=[['hello-world','Hello World',180],['career','Work',980],['projects','Projects',1380],['life','Hobbies',1780],['contact','Contact',2180]];
 // Hello World is drawn as lettering plus a globe instead of a card. Offsets are from its
-// node: `left` edge of the lettering, globe centre `x`, and globe radius `r`.
-export const helloGlobe={left:-168,x:20,r:75};
+// node: `left` edge of the lettering, globe centre `x`, land radius `r`, and `water` radius.
+export const helloGlobe={left:-168,x:20,r:75,water:77};
 const work=[['work-stackadapt','StackAdapt'],['work-tempo','Tempo Software'],['work-timeplay','TimePlay']];
 export const projectTree=[
  {id:'homelab',title:'Homelab',children:[
@@ -21,7 +21,7 @@ export function pack(mobile=false,tree=projectTree){
  for(const [id,title,preferred] of main){
   let x=Math.max(preferred,previous?previous.x+400:preferred);
   while(!clear(x,spine))x+=40;
-  const root=add(id,title,x,spine,id==='hello-world'?{port:x+helloGlobe.x+helloGlobe.r,stand:{x:100,y:spine+95}}:{});
+  const root=add(id,title,x,spine,id==='hello-world'?{port:x+helloGlobe.x+helloGlobe.water,stand:{x:100,y:spine+95}}:{});
   if(previous)link(previous.id,id);previous=root;
   if(id==='career'){
    let parent=id;work.forEach(([key,label],i)=>{add(key,label,x,spine+(mobile?1:-1)*180*(i+1),{branch:true,parent:id});link(parent,key);parent=key});
