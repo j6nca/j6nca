@@ -1,5 +1,13 @@
 import resume from '../resume/resume.json';
 
+export const intro='Site reliability engineer in Toronto';
+// Small links under words on the main line. The words themselves have no panel.
+export const wordLinks={
+ career:[['Résumé','/resume']],
+ life:[['Blog','https://blog.j6n.ca']],
+ contact:[['Email','mailto:me@j6n.ca'],['GitHub','https://github.com/j6nca'],['LinkedIn','https://linkedin.com/in/j6n']]
+};
+
 export const content={
  observability:{title:'Observability',text:'Tools for monitoring, alerting and operating reliable systems.'},
  ai:{title:'AI',text:'Experiments with AI agents and their workflows.'},
@@ -7,13 +15,8 @@ export const content={
  beacon:{title:'Beacon',text:'Open-source alerting and on-call platform with routing, schedules, escalation and acknowledgement.',links:[['GitHub','https://github.com/thanoslabs/beacon']]},
  'orca-idle':{title:'orca-idle',text:'A playful idle RPG layout for Orca that turns coding agents into a pixel-art raid party.',links:[['GitHub','https://github.com/thanoslabs/orca-idle']]},
  contributions:{title:'GitHub contributions',text:'A year of building, experimenting and contributing.',contributions:true,links:[['View GitHub profile','https://github.com/j6nca']]},
- 'hello-world':{title:'Hello World',text:"Hello, I'm Jonathan. I'm a site reliability engineer based in Toronto who enjoys building reliable systems, useful tools, and the occasional unexpected thing.",details:['Explore my little corner of the internet. Walk through the canvas or select a destination.']},
- career:{title:'Work',text:'Most days I work on infrastructure, observability, and developer experience.',links:[['View résumé','/resume']]},
  homelab:{title:'Homelab',text:'A place to experiment with Kubernetes, self-hosting and observability.',links:[['Explore the cluster repository','https://github.com/j6nca/homelab-cluster']]},
- projects:{title:"Things I've built.",text:'Explore the branches for individual open-source tools and experiments.',links:[['More on GitHub','https://github.com/j6nca']]},
  writing:{title:'Blog',text:'Thoughts on engineering, building things, and whatever else catches my curiosity.',links:[['Read the blog','https://blog.j6n.ca']]},
- life:{title:'Hobbies',text:'Curiosity is the common thread. I enjoy espresso, guitar, keyboards, games, cooking and experimenting with my homelab.',links:[['Read more about my hobbies on my blog','https://blog.j6n.ca']]},
- contact:{title:"Let's connect.",text:'Find me around the web.',links:[['Email','mailto:me@j6n.ca'],['GitHub','https://github.com/j6nca'],['LinkedIn','https://linkedin.com/in/j6n']]},
 "work-stackadapt":{"title":"StackAdapt","text":"Senior DevOps Engineer (Observability and Internal Services) · 2024–Present","links":[["View résumé","/resume"]]},
 "work-tempo":{"title":"Tempo Software","text":"SRE II · 2022–2024","links":[["View résumé","/resume"]]},
 "work-timeplay":{"title":"TimePlay","text":"Junior DevOps · 2021–2021","links":[["View résumé","/resume"]]},
@@ -133,21 +136,6 @@ const expanded = {
         "GitHub",
         "https://github.com/thanoslabs/keeb-test"
       ]
-    ]
-  },
-  "career": {
-    "tags": [
-      "Site reliability",
-      "Observability",
-      "Developer experience"
-    ],
-    "details": [
-      "My work spans infrastructure reliability, internal tooling, deployment automation and helping engineering teams operate their services. Explore my three most recent roles here, or view my résumé for the full work history."
-    ]
-  },
-  "life": {
-    "details": [
-      "Outside of work, I enjoy experimenting with open-source software, keyboards, games and my homelab. Espresso, guitar and cooking are other ways I like to spend my time."
     ]
   }
 };

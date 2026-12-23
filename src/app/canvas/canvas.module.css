@@ -162,11 +162,18 @@
 @media(hover:hover) and (pointer:fine){.printer > svg{pointer-events:auto}.printer:hover > svg{filter:drop-shadow(1px 0 0 var(--edge)) drop-shadow(-1px 0 0 var(--edge)) drop-shadow(0 1px 0 var(--edge)) drop-shadow(0 -1px 0 var(--edge))}.printer:hover .entityTip{opacity:1}}
 
 
-/* Hello World: hand-drawn lettering plus a land-only particle globe, with no card. */
-.shell{--globe-water:#a6dcf7;--globe-land:#45b04c;--globe-face:var(--ink)}
-.shell[data-theme=dark]{--globe-water:#1d5a96;--globe-land:#3fae5a;--globe-face:#fffdf2}
-@media(prefers-color-scheme:dark){.shell[data-theme=system]{--globe-water:#1d5a96;--globe-land:#3fae5a;--globe-face:#fffdf2}}
-.hello{position:absolute;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:75px}
-.helloWord{position:absolute;left:0;top:50%;width:106px;height:47px;transform:translateY(-50%);fill:none;stroke:currentColor;stroke-width:9.5;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+/* Hello World: hand-drawn lettering plus a particle globe, with no card. Haze and glow are r,g,b. */
+.shell{--globe-haze:72,148,208;--globe-speck:#1f6fae;--globe-glow:70,182,86;--globe-land:#2f9a45;--globe-blend:source-over;--globe-face:var(--ink)}
+.shell[data-theme=dark]{--globe-haze:74,140,205;--globe-speck:#7fb6e6;--globe-glow:46,170,92;--globe-land:#6fdc8f;--globe-blend:lighter;--globe-face:#fffdf2}
+@media(prefers-color-scheme:dark){.shell[data-theme=system]{--globe-haze:74,140,205;--globe-speck:#7fb6e6;--globe-glow:46,170,92;--globe-land:#6fdc8f;--globe-blend:lighter;--globe-face:#fffdf2}}
+.hello{position:absolute;margin:0;color:var(--ink)}
+.hello svg,.word svg{display:block;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.helloWord{position:absolute;left:0;top:50%;transform:translateY(-50%)}
 .helloGlobe{position:absolute;right:-32px;top:-32px;max-width:none;pointer-events:none}
 .helloPort{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--edge);transform:translate(-50%,-50%);pointer-events:none}
+.intro{position:absolute;margin:0;font-size:12px;line-height:18px;white-space:nowrap;color:var(--ink);transform:translateX(-50%)}
+.word{position:absolute;margin:0;color:var(--ink);transform:translate(-50%,-50%)}
+.wordLinks{position:absolute;display:flex;margin:0;padding:0;list-style:none;transform:translateX(-50%)}
+.wordLinks a{display:flex;align-items:center;justify-content:center;min-width:42px;height:42px;padding:0 7px;border-radius:8px;font-size:12px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--edge);text-underline-offset:3px}
+.wordLinks a:hover{text-decoration-color:currentColor}
+.shell .wordLinks a:focus-visible{outline-offset:-6px}

@@ -22,7 +22,7 @@ export default function Printer({nodes}){
  const gantryY=ready?0:Math.round(29*(1-progress));
  const opacity=fade?1-(elapsed-10000)/1200:1;
  const p=printerPosition(nodes),rack=nodes.find(n=>n.id==='contributions');
- return <><svg className={styles.powerWires} aria-hidden="true"><path stroke="#687e83" d={`M${rack.x+112} ${rack.y+51} C${rack.x+190} ${rack.y+90} ${p.x-85} ${p.y+95} ${p.x+35} ${p.y+43}`}/></svg>
+ return <><svg className={styles.powerWires} aria-hidden="true"><path stroke="#687e83" d={`M${rack.x+112} ${rack.y+51} C${rack.x+190} ${rack.y+60} ${p.x-85} ${p.y+72} ${p.x+35} ${p.y+43}`}/></svg>
  <div className={styles.printer} style={{left:p.x,top:p.y}} aria-hidden="true">
  <svg viewBox="0 0 100 100" shapeRendering="crispEdges">
  <path d="M13 88h76v4H13z" fill="#293238" opacity=".14"/>

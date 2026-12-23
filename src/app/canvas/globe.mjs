@@ -14,16 +14,30 @@ export function isLand(lat,lon){
   });
  });
 }
+// Seeded, so the globe looks the same on every load and theme change.
+function randomizer(seed){return ()=>(seed=(seed*16807)%2147483647)/2147483647}
+const atRest={ox:0,oy:0,vx:0,vy:0};
 // Dots on an even, staggered grid of latitude rows, kept where there is land.
 export function landParticles(){
- const list=[],rows=Math.floor(90/DOT_SPACING);
+ const list=[],random=randomizer(7),rows=Math.floor(90/DOT_SPACING);
  for(let r=-rows;r<rows;r++){
   const lat=(r+.5)*DOT_SPACING,c=Math.cos(lat*RAD),y=Math.sin(lat*RAD),n=Math.round(360*c/DOT_SPACING);
   for(let i=0;i<n;i++){
    const lon=-180+(i+(r&1)/2)*360/n;
    // Unit vector with lon 0 facing the viewer: x right, y up, z towards viewer.
-   if(isLand(lat,lon))list.push({x:c*Math.sin(lon*RAD),y,z:c*Math.cos(lon*RAD),ox:0,oy:0,vx:0,vy:0});
+   if(isLand(lat,lon))list.push({x:c*Math.sin(lon*RAD),y,z:c*Math.cos(lon*RAD),jitterX:random()-.5,jitterY:random()-.5,scale:.7+random()*.6,...atRest});
   }
+ }
+ return list;
+}
+// Blurred puffs spread evenly over the whole sphere, and fine specks scattered over the ocean.
+export function waterParticles(puffs,specks){
+ const random=randomizer(11),list=[],at=(y,lon)=>{const c=Math.sqrt(1-y*y);return {x:c*Math.sin(lon),y,z:c*Math.cos(lon),phase:random()*Math.PI*2,...atRest}};
+ for(let i=0;i<puffs;i++)list.push({...at(1-(2*i+1)/puffs,i*Math.PI*(3-Math.sqrt(5))+random()*.06),puff:true,size:9+random()*11,alpha:.08+random()*.07});
+ for(let left=specks;left>0;){
+  const y=1-2*random(),lon=random()*360-180;
+  if(isLand(Math.asin(y)/RAD,lon))continue;
+  list.push({...at(y,lon*RAD),puff:false,size:.55+random()*.75,alpha:.3+random()*.5});left--;
  }
  return list;
 }
@@ -33,11 +47,14 @@ export function rotation(lon,tilt=18){
  return p=>{const z=p.z*ca-p.x*sa;return {x:p.x*ca+p.z*sa,y:p.y*ct-z*st,z:p.y*st+z*ct}};
 }
 // One spring step. (px,py) is the resting position; pointer may be null.
-export function spring(p,px,py,pointer,dt,reach,push){
- let ax=-110*p.ox-11*p.vx,ay=-110*p.oy-11*p.vy;
+// `pull` and `drag` set how fast a particle returns, `reach` and `push` how the pointer scatters it.
+export function spring(p,px,py,pointer,dt,{reach,push,pull,drag}){
+ let fx=0,fy=0;
  if(pointer){
   const dx=px+p.ox-pointer.x,dy=py+p.oy-pointer.y,d=Math.hypot(dx,dy);
-  if(d<reach){const f=push*(1-d/reach),n=d||1;ax+=(d?dx/n:1)*f;ay+=dy/n*f;}
+  if(d<reach){const f=push*(1-d/reach);fx=d?dx/d*f:f;fy=d?dy/d*f:0}
  }
- p.vx+=ax*dt;p.vy+=ay*dt;p.ox+=p.vx*dt;p.oy+=p.vy*dt;
+ if(!fx&&!fy&&Math.abs(p.ox)+Math.abs(p.oy)<.01&&Math.abs(p.vx)+Math.abs(p.vy)<.1){settle(p);return} // Nothing to do at rest.
+ p.vx+=(fx-pull*p.ox-drag*p.vx)*dt;p.vy+=(fy-pull*p.oy-drag*p.vy)*dt;p.ox+=p.vx*dt;p.oy+=p.vy*dt;
 }
+export function settle(p){p.ox=p.oy=p.vx=p.vy=0}
