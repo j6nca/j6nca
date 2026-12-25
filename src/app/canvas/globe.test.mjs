@@ -2,8 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {isLand,landParticles,rotation,spring,waterParticles} from './globe.mjs';
 import {CONTINENTS,PILL_HEIGHT} from './continents.mjs';
-import {edgePath,helloGlobe,pack,wordScale} from './journey.js';
-import {lettering} from './lettering.mjs';
+import {edgePath,helloGlobe,pack,wordSize,wordWidth} from './journey.js';
 import {proximity} from './proximity.mjs';
 
 test('dots fill the continent pills and leave the ocean empty',()=>{
@@ -48,7 +47,7 @@ for(const mobile of [false,true]){
   assert.deepEqual(main.map(n=>n.id),['hello-world','career','projects','life','contact']);
   assert.equal(main[0].right,main[0].x+helloGlobe.x+helloGlobe.edge);
   for(const n of main.slice(1)){
-   const half=lettering(n.title).width*wordScale/2;
+   const half=wordWidth[n.title]*wordSize/2;
    assert.ok(n.left<n.x-half&&n.right>n.x+half);
   }
   for(const [a,b] of edges){

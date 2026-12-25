@@ -1,5 +1,4 @@
 import {useEffect,useRef} from 'react';
-import WordArt from './WordArt';
 import {helloGlobe} from './journey';
 import {intro} from './content';
 import {landParticles,rotation,settle,spring,waterParticles} from './globe.mjs';
@@ -179,7 +178,7 @@ export default function HelloGlobe({node,theme}){
  return <>
  <span className={styles.helloPort} style={{left:node.right,top:node.y}} aria-hidden="true"/>
  <h1 className={styles.hello} aria-label="Hello World" data-stop={node.id} style={{left:node.x+helloGlobe.left,top:node.y-R,width:helloGlobe.x+R-helloGlobe.left,height:2*R}}>
- <WordArt text="Hello" scale={helloGlobe.scale} className={styles.helloWord}/>
+ <span className={styles.helloWord} style={{fontSize:helloGlobe.size}}>Hello</span>
  <canvas ref={canvas} className={styles.helloGlobe} style={{width:SIZE,height:SIZE}} aria-hidden="true"/>
  </h1>
  <p className={styles.intro} style={{left:node.x+(helloGlobe.left+helloGlobe.x+R)/2,top:node.y+node.introTop}}>{intro}</p>
