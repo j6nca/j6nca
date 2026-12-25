@@ -165,7 +165,7 @@
   .projectGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 759px) {
-  .header { padding: 15px 20px; }
+  .header { padding: 15px 20px; background: linear-gradient(to bottom, var(--paper) 0%, color-mix(in srgb,var(--paper) 90%,transparent) 78%, transparent 100%); }
   .headerActions { gap:14px; }
   .headerActions button { width:34px;height:34px; }
   .chapterNav { top:auto; right:auto; bottom:max(12px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); display:flex; gap:13px; background:var(--surface); border:1px solid var(--line); border-radius:99px; padding:5px 13px; box-shadow:0 4px 20px var(--shadow); }
