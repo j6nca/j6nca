@@ -14,9 +14,17 @@ remains at `/resume`.
   `public/images/projects` and set the relevant `media` field.
 * `timeline.mjs` defines the scroll beats, individual sticker positions and
   camera poses. Desktop/portrait positioning is calculated from camera aspect.
-* `LaptopModel.jsx` owns the procedural geometry and lid hinge. First-pass
-  employer-name sticker textures are drawn locally; replace these with approved
-  company logo art during the visual-polish pass.
+* `device.mjs` defines the reference footprint and lid height, local employer
+  artwork and source mapping. The 14-inch M3 Pro/Max MacBook Pro dimensions
+  follow [Apple's technical specifications](https://support.apple.com/en-gb/117736).
+* `LaptopModel.jsx` owns the machined enclosure geometry, keyboard deck,
+  trackpad, display, hinge, local studio softboxes, and damped camera rig.
+* All seven authentic employer logo assets live in `public/studio/employers`.
+  See `SOURCES.md` there for attribution and provenance. Logo artwork is
+  never stretched and does not rely on live third-party image fetching.
+* Career shots share one angle, zoom, and side of the viewport. The camera
+  pans only the target between stickers, and the mask fades continuously
+  on entry/exit instead of swapping sides.
 * The 3D scene is client-only and renders on demand. The document owns scrolling,
   focus and keyboard/touch interaction. Reduced-motion/no-WebGL visitors get a
   static laptop illustration and all the same résumé, project and contact data.

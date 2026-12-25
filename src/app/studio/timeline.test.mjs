@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildBeats, workLimit, sampleTimeline, poseFor, interpolatePose } from './timeline.mjs'
+import { buildBeats, workLimit, sampleTimeline, poseFor, interpolatePose, careerMask, stickerFor } from './timeline.mjs'
 
 test('work limit is bounded and configurable', () => {
   assert.equal(workLimit(undefined, 7), 3)
@@ -12,7 +12,7 @@ test('work limit is bounded and configurable', () => {
 test('beats return overhead before opening, then projects and contact', () => {
   const beats = buildBeats(3)
   assert.deepEqual(beats.map(b => b.kind), ['intro','overview','experience','experience','experience','overhead','open','projects','contact'])
-  assert.deepEqual(beats.filter(b => b.kind === 'experience').map(b => b.side), ['right','left','right'])
+  assert.deepEqual(beats.filter(b => b.kind === 'experience').map(b => b.side), ['right','right','right'])
   assert.equal(new Set(beats.map(b => b.id)).size, beats.length)
 })
 test('scroll samples are bounded, reversible, and respect unequal section lengths', () => {
@@ -35,5 +35,27 @@ test('portrait and landscape poses are finite, the hinge only opens after overhe
     assert.ok(poses[i+1].lid < -Math.PI / 2)
     assert.equal(interpolatePose(poses[i], poses[i+1], 0).lid, 0)
     assert.equal(interpolatePose(poses[i], poses[i+1], 1).lid, poses[i+1].lid)
+  }
+})
+
+test('career stickers pan in one continuous composition with a constant mask and scale', () => {
+  const beats = buildBeats(7)
+  const career = beats.filter(b => b.kind === 'experience')
+  for (const aspect of [.45,1.8]) {
+    const poses = career.map(b=>poseFor(b,aspect,aspect<1))
+    for (let i=0;i<career.length-1;i++) {
+      const a=poses[i],b=poses[i+1]
+      assert.deepEqual(a.position,b.position)
+      assert.deepEqual(a.direction,b.direction)
+      assert.equal(a.distance,b.distance)
+      assert.equal(a.target[0],stickerFor(i).x)
+      assert.equal(b.target[2],stickerFor(i+1).z)
+      assert.deepEqual(interpolatePose(a,b,0),a)
+      assert.deepEqual(interpolatePose(a,b,1),b)
+      for (const t of [0,.25,.5,.75,1]) assert.equal(careerMask(career[i],career[i+1],t),1)
+    }
+    assert.equal(careerMask(beats[1],career[0],0),0)
+    assert.equal(careerMask(beats[1],career[0],1),1)
+    assert.equal(careerMask(career.at(-1),beats.find(b=>b.kind==='overhead'),1),0)
   }
 })
