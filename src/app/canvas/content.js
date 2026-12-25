@@ -13,6 +13,7 @@ export const content={
  ai:{title:'AI',text:'Experiments with AI agents and their workflows.'},
  kubernetes:{title:'Kubernetes',text:'Tools for exploring and visualizing Kubernetes clusters.'},
  beacon:{title:'Beacon',text:'Open-source alerting and on-call platform with routing, schedules, escalation and acknowledgement.',links:[['GitHub','https://github.com/thanoslabs/beacon']]},
+ '3d-space':{title:'3d-space',text:'A cozy little museum for my 3D prints',links:[['Visit museum','https://thanoslabs.github.io/3d-space/'],['GitHub','https://github.com/thanoslabs/3d-space']]},
  'orca-idle':{title:'orca-idle',text:'A playful idle RPG layout for Orca that turns coding agents into a pixel-art raid party.',links:[['GitHub','https://github.com/thanoslabs/orca-idle']]},
  contributions:{title:'GitHub contributions',text:'A year of building, experimenting and contributing.',contributions:true,links:[['View GitHub profile','https://github.com/j6nca']]},
  homelab:{title:'Homelab',text:'A place to experiment with Kubernetes, self-hosting and observability.',links:[['Explore the cluster repository','https://github.com/j6nca/homelab-cluster']]},
@@ -151,3 +152,4 @@ content["kube-cats"].media={type:'image',src:'/images/projects/kube-cats.webp',a
 content["nebula-md"].media={type:'image',src:'/images/projects/nebula-md.webp',alt:"Full Nebula MD knowledge graph"};
 content["orca-idle"].media={type:'image',src:'/images/projects/orca-idle.webp',alt:"Agent raid party battling a dragon"};
 content["keeb-test"].media={type:'image',src:'/images/projects/keeb-test.jpg',alt:"A dark 60% keyboard and typing hands on a wooden desk"};
+content["3d-space"].media={type:"image",src:"/images/projects/3d-space.png",alt:"Puffer Snoopy on display in the 3d-space museum"};
