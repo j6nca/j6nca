@@ -1,14 +1,16 @@
 // All beats use measured document offsets rather than capturing wheel or touch
 // input. The same reversible timeline works with a scrollbar and keyboard.
+import { DEVICE, LID_Y } from './device.mjs'
+
 export const DEFAULT_WORK_LIMIT = 3
 export const STICKER_LAYOUT = [
-  { x: -.94, z: -.68, width: 1.16, angle: -.09, color: '#e7eef9', ink: '#152d5e' },
-  { x: .48, z: -.69, width: 1.12, angle: .07, color: '#f9f9f8', ink: '#1458a0' },
-  { x: -1.03, z: .04, width: 1.02, angle: .10, color: '#172942', ink: '#ffffff' },
-  { x: .89, z: .05, width: 1.29, angle: -.08, color: '#e6f4f8', ink: '#145a73' },
-  { x: -.9, z: .69, width: 1.04, angle: -.06, color: '#f7d75d', ink: '#171717' },
-  { x: .11, z: .65, width: .62, angle: .1, color: '#087b42', ink: '#ffffff' },
-  { x: .99, z: .67, width: .85, angle: -.10, color: '#f4e7f9', ink: '#693476' },
+  { x: -.76, z: -.61, width: 1.12, height: .31, angle: -.055 },
+  { x: .66, z: -.65, width: .90, height: .30, angle: .075 },
+  { x: -.92, z: .43, width: 1.02, height: .27, angle: .07 },
+  { x: .79, z: .48, width: 1.21, height: .25, angle: -.06 },
+  { x: -.94, z: -.03, width: .60, height: .40, angle: -.095 },
+  { x: .96, z: -.10, width: .43, height: .43, angle: .065 },
+  { x: .03, z: .78, width: .64, height: .33, angle: -.05 },
 ]
 
 export function workLimit(value, total) {
@@ -19,7 +21,7 @@ export function workLimit(value, total) {
 }
 
 export function stickerFor(index) {
-  return STICKER_LAYOUT[index] || { x: 0, z: 0, width: .8, angle: 0, color: '#eee', ink: '#222' }
+  return STICKER_LAYOUT[index] || { x: 0, z: 0, width: .8, height: .32, angle: 0 }
 }
 
 export function buildBeats(count) {
@@ -28,7 +30,7 @@ export function buildBeats(count) {
     { id: 'work', title: 'Work', kind: 'overview' },
     ...Array.from({ length: count }, (_, i) => ({
       id: 'work-' + i, title: 'Experience ' + (i + 1), kind: 'experience', index: i,
-      side: i % 2 === 0 ? 'right' : 'left',
+      side: 'right',
     })),
     { id: 'return', title: 'Back to the lid', kind: 'overhead' },
     { id: 'open', title: 'Open the laptop', kind: 'open' },
@@ -57,28 +59,30 @@ export function sampleTimeline(scroll, offsets) {
 // overhead and opening avoid an impossible lid/angle jump.
 export function poseFor(beat, aspect, mobile) {
   const fit = (w, h, fw, fh) => Math.max(w / (2 * .344 * aspect * fw), h / (2 * .344 * fh))
-  const base = { target: [0, .12, 0], direction: [0, 1, .035], position: [0, 0], distance: fit(3.5, 2.4, .72, .55), lid: 0 }
+  const base = { target: [0, LID_Y, 0], direction: [0, 1, .035], position: [0, 0], distance: fit(DEVICE.width+.1, DEVICE.depth+.12, .72, .55), lid: 0 }
   switch (beat.kind) {
     case 'intro':
-      return { ...base, direction: [1.05, 1.12, 1.72], distance: fit(3.8, 1.95, mobile ? .85 : .57, mobile ? .47 : .40), position: [0, mobile ? -.2 : -.25] }
+      return { ...base, direction: [.86, 1.48, 2.05], distance: fit(3.5, 1.85, mobile ? .84 : .57, mobile ? .47 : .40), position: [0, mobile ? -.16 : -.22] }
     case 'overview':
-      return { ...base, position: [0, -.02], distance: fit(3.5, 2.4, mobile ? .94 : .68, .55) }
+      return { ...base, position: [0, -.02], distance: fit(DEVICE.width+.08, DEVICE.depth+.1, mobile ? .9 : .68, .55) }
     case 'experience': {
       const s = stickerFor(beat.index)
-      return { ...base, target: [s.x, .18, s.z], direction: [0, 1, .045],
-        distance: fit(s.width + .65, 1.08, mobile ? .90 : .39, mobile ? .4 : .6),
-        position: mobile ? [0, .47] : [beat.side === 'right' ? -.46 : .46, .04] }
+      return { ...base, target: [s.x, LID_Y + DEVICE.lidHeight/2, s.z], direction: [0, 1, .04],
+        // Same angle, zoom and visual side at every career stop. Only the
+        // target changes, so adjacent employers are a continuous pan.
+        distance: fit(1.30, .93, mobile ? .88 : .34, mobile ? .4 : .6),
+        position: mobile ? [0, .45] : [-.46, .08] }
     }
     case 'overhead':
-      return { ...base, position: [0, -.04], distance: fit(3.5, 2.4, mobile ? .94 : .68, .55) }
+      return { ...base, position: [0, -.04], distance: fit(DEVICE.width+.08, DEVICE.depth+.1, mobile ? .9 : .68, .55) }
     case 'open':
-      return { ...base, target: [0, .77, -.15], direction: [0, .62, 1.65],
-        distance: fit(3.65, 2.3, mobile ? .91 : .64, mobile ? .66 : .48), position: [0, -.12], lid: -Math.PI * .59 }
+      return { ...base, target: [0, .90, -.20], direction: [0, .46, 1.70],
+        distance: fit(3.40, 2.35, mobile ? .89 : .64, mobile ? .64 : .48), position: [0, -.12], lid: -Math.PI * .59 }
     case 'projects':
       return { ...base, target: [0, 1.12, -1.42], direction: [0, .19, 1],
-        distance: fit(3.34, 2.12, .98, .95), lid: -Math.PI * .59 }
+        distance: fit(3.04, 2.05, .98, .95), lid: -Math.PI * .59 }
     case 'contact':
-      return { ...base, direction: [-.8, 1, 1.43], distance: fit(3.6, 1.75, mobile ? .78 : .42, .42),
+      return { ...base, direction: [-.8, 1, 1.43], distance: fit(3.3, 1.75, mobile ? .78 : .42, .42),
         position: mobile ? [0, .43] : [.38, -.05], lid: 0 }
     default: return base
   }
@@ -86,6 +90,14 @@ export function poseFor(beat, aspect, mobile) {
 
 export function interpolatePose(a, b, progress) {
   const t = ease(progress)
+  if (t === 0) return a
+  if (t === 1) return b
   return Object.fromEntries(Object.keys(a).map(k => [k, Array.isArray(a[k])
     ? a[k].map((v, i) => mix(v, b[k][i], t)) : mix(a[k], b[k], t)]))
+}
+
+// Slowly fades the visual/text boundary in and out rather than toggling a
+// hard mask half-way through a pan. All career-to-career segments stay at 1.
+export function careerMask(from, to, progress) {
+  return mix(from.kind === 'experience' ? 1 : 0, to.kind === 'experience' ? 1 : 0, ease(progress))
 }

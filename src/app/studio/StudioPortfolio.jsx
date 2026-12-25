@@ -3,7 +3,8 @@
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useRef, useState } from 'react'
 import { allWork, basics, links, projects, visibleWork } from './data'
-import { buildBeats, clamp, sampleTimeline, stickerFor } from './timeline.mjs'
+import { buildBeats, careerMask, clamp, sampleTimeline, stickerFor } from './timeline.mjs'
+import { DEVICE, employerArt } from './device.mjs'
 import styles from './studio.module.css'
 
 const LaptopModel = dynamic(() => import('./LaptopModel'), { ssr: false })
@@ -94,9 +95,14 @@ function ProjectDialog({ project, onClose }) {
 
 function FallbackLaptop() {
   return <div className={styles.fallbackLaptop} aria-hidden="true">
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img className={styles.fallbackMark} src="/studio/employers/apple.png" alt="" />
     {allWork.slice(0, 7).map((job, i) => {
-      const s = stickerFor(i)
-      return <span key={job.name} style={{ left: (s.x / 3.4 + .5) * 100 + '%', top: (s.z / 2.27 + .5) * 100 + '%', width: s.width / 3.4 * 100 + '%', background: s.color, color: s.ink, transform: 'translate(-50%,-50%) rotate(' + s.angle + 'rad)' }}>{job.name.split(' (')[0]}</span>
+      const s = stickerFor(i), art = employerArt(job.name)
+      return <span key={job.name} style={{ left: (s.x / DEVICE.width + .5) * 100 + '%', top: (s.z / DEVICE.depth + .5) * 100 + '%', width: s.width / DEVICE.width * 100 + '%', height: s.height / DEVICE.depth * 100 + '%', background: art?.background || '#fff', color:'#222', transform: 'translate(-50%,-50%) rotate(' + s.angle + 'rad)' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {art ? <img src={art.src} alt="" /> : job.name.split(' (')[0]}
+      </span>
     })}
   </div>
 }
@@ -178,7 +184,7 @@ export default function StudioPortfolio() {
         art.current.style.opacity = String(opacity)
         art.current.dataset.interactive = String(stage === 'overview' || stage === 'experience')
         art.current.dataset.kind = stage
-        art.current.dataset.side = beats[state.active]?.side || ''
+        art.current.style.setProperty('--career-mask', String(careerMask(beats[state.from], beats[state.to], state.t)))
       }
       invalidateRef.current?.()
     }
@@ -236,7 +242,7 @@ export default function StudioPortfolio() {
       </div>
     </section>
 
-    {visibleWork.map((job,i) => <section className={styles.experience} data-side={i % 2 === 0 ? 'right' : 'left'} id={'work-' + i} key={job.name} data-beat>
+    {visibleWork.map((job,i) => <section className={styles.experience} data-side="right" id={'work-' + i} key={job.name} data-beat>
       <Career job={job} index={i} />
     </section>)}
 
