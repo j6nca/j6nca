@@ -244,3 +244,9 @@
 .scrollCue .arrow::before { top:10px; left:15px; }
 .scrollCue .arrow::after { top:14px; left:13px; }
 .projectText h3 .arrow { margin-top:5px; }
+/* The open-lid beat already has a gallery title inside the physical screen;
+   keep the external caption compact and clear of its upper bezel. */
+@media (min-width: 760px) {
+  .studio[data-visual=true] .openBeat > div { top: 8%; }
+  .studio[data-visual=true] .openBeat h2 { font-size: clamp(24px, 3vw, 40px); }
+}
