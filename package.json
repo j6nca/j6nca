@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "contributions": "node scripts/fetch-contributions.mjs",
-    "test:canvas": "node --test src/app/canvas/*.test.mjs"
+    "test:canvas": "node --test src/app/canvas/*.test.mjs src/app/studio/*.test.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^9.114.3",
