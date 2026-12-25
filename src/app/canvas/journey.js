@@ -34,7 +34,8 @@ export const projectTree=[
   {id:'ai',title:'AI',projects:[['orca-idle','orca-idle']]},
   {id:'kubernetes',title:'Kubernetes',projects:[['kube-cats','Kube Cats']]}
  ]},
- {id:'tools',title:'Tools',projects:[['keeb-test','keeb.test']]}
+ {id:'tools',title:'Tools',projects:[['keeb-test','keeb.test']]},
+ {id:'3d-printing',title:'3D Printing',projects:[['3d-space','3d-space']]}
 ];
 export function pack(mobile=false,tree=projectTree){
  const spine=mobile?mobileSpine:desktopSpine,nodes=[],edges=[];

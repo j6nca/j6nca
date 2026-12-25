@@ -4,8 +4,9 @@ import {pack,projectTree} from './journey.js';
 
 test('project canvas stays curated and labels each project by category',()=>{
  const projects=pack().nodes.filter(n=>n.project);
- assert.deepEqual(projects.map(n=>n.id).sort(),['beacon','keeb-test','kube-cats','orca-idle']);
+ assert.deepEqual(projects.map(n=>n.id).sort(),['3d-space','beacon','keeb-test','kube-cats','orca-idle']);
  assert.deepEqual(Object.fromEntries(projects.map(n=>[n.id,n.category])),{
+  '3d-space':'3D Printing',
   beacon:'Observability',
   'orca-idle':'AI',
   'kube-cats':'Kubernetes',
