@@ -1,5 +1,5 @@
-import LivingCanvas from './canvas/LivingCanvas'
+import StudioPortfolio from './studio/StudioPortfolio'
 
 export default function Home() {
-  return <LivingCanvas />
+  return <StudioPortfolio />
 }
