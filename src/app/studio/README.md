@@ -51,3 +51,13 @@ camera still during browsing before pulling away and closing the lid. On
 portrait viewports the camera zooms into the central, single-column browser
 content. When WebGL/reduced-motion disables the model the gallery is rendered
 in normal document flow.
+
+## Scene snapping
+
+The animated studio uses native vertical scroll snapping. Each scene is a
+snap stop, except the Projects track: it combines gallery overflow and one
+full viewport into an oversized snap area, so all cards remain scrollable
+before the next stop (Contact). Longer career sections also remain readable;
+the camera holds its pose until the last viewport of that section. Reduced
+motion and no-WebGL visitors retain the ordinary document flow without blank
+camera-only stages or mandatory snapping.
