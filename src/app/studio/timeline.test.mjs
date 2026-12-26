@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildBeats, workLimit, sampleTimeline, poseFor, interpolatePose, careerOverlayOpacity, stickerFor } from './timeline.mjs'
+import { buildBeats, workLimit, sampleTimeline, poseFor, interpolatePose, careerOverlayOpacity, stickerFor, lidStickers } from './timeline.mjs'
 
 test('work limit is bounded and configurable', () => {
   assert.equal(workLimit(undefined, 7), 3)
@@ -100,5 +100,29 @@ test('gallery and exit form a single reading range even with zero project overfl
       assert.deepEqual(pose, poseFor(beats[projectsIndex], aspect, true))
     }
     assert.equal(sampleTimeline(start+overflow+viewport, offsets, viewport).active, projectsIndex+2)
+  }
+})
+
+
+test('Snowflake is an independent die-cut sticker, not an extra experience beat', () => {
+  const employers = ['StackAdapt','Tempo Software','TimePlay','Cryptonumerics','VIA Rail Canada','TD Bank','Rave'].map(name=>({name}))
+  const stickers = lidStickers(employers)
+  assert.equal(stickers.length, 8)
+  assert.deepEqual(stickers.slice(0,7).map(s=>s.workIndex),[0,1,2,3,4,5,6])
+  assert.ok(stickers.slice(0,7).every((s,i)=>s.placement === stickerFor(i)))
+  const snow = stickers[7]
+  assert.equal(snow.name,'Snowflake')
+  assert.equal(snow.workIndex,null)
+  assert.equal(buildBeats(3).filter(beat=>beat.kind==='experience').length,3)
+  const bounds = ({x,z,width,height,angle}) => {
+    const halfX = (width*Math.abs(Math.cos(angle))+height*Math.abs(Math.sin(angle)))/2
+    const halfZ = (width*Math.abs(Math.sin(angle))+height*Math.abs(Math.cos(angle)))/2
+    return [x-halfX,x+halfX,z-halfZ,z+halfZ]
+  }
+  const [l,r,t,b] = bounds(snow.placement)
+  assert.ok(l > -1.563 && r < 1.563 && t > -1.106 && b < 1.106)
+  for (const other of [...stickers.slice(0,7).map(s=>s.placement),{x:0,z:0,width:.43,height:.50,angle:0}]) {
+    const [ol,or,ot,ob] = bounds(other)
+    assert.ok(r < ol || l > or || b < ot || t > ob)
   }
 })
