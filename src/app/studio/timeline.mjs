@@ -1,5 +1,5 @@
-// All beats use measured document offsets rather than capturing wheel or touch
-// input. The same reversible timeline works with a scrollbar and keyboard.
+// Measured document offsets keep the camera synchronized with native scroll
+// snapping, free scrolling within long sections, and programmatic navigation.
 import { DEVICE, LID_Y } from './device.mjs'
 import { OPEN_LID, SCREEN, SCREEN_FOV_TAN, screenCenter, screenNormal, screenViewport } from './screen.mjs'
 
@@ -45,13 +45,16 @@ export const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n))
 export const ease = n => { const t = clamp(n); return t * t * (3 - 2 * t) }
 export const mix = (a, b, t) => a + (b - a) * t
 
-export function sampleTimeline(scroll, offsets) {
+export function sampleTimeline(scroll, offsets, viewportHeight = Infinity) {
   if (offsets.length < 2) return { from: 0, to: 0, t: 0, active: 0 }
   let from = 0
   while (from < offsets.length - 1 && scroll >= offsets[from + 1]) from++
   const to = Math.min(from + 1, offsets.length - 1)
-  const span = offsets[to] - offsets[from]
-  const t = span > 0 ? clamp((scroll - offsets[from]) / span) : 0
+  // In an oversized section, hold its camera while visitors read the
+  // extra content. Interpolate only through the final viewport of the beat.
+  const start = Math.max(offsets[from], offsets[to] - Math.max(1, viewportHeight))
+  const span = offsets[to] - start
+  const t = span > 0 ? clamp((scroll - start) / span) : 0
   return { from, to, t, active: t < .5 ? from : to }
 }
 

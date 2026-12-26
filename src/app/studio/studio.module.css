@@ -40,7 +40,6 @@
 }
 .header a, .header button { pointer-events: auto; }
 .brand { font-weight: 800; font-size: 24px; letter-spacing: -.09em; text-decoration: none; }
-.brand span { opacity: .48; }
 .headerActions { display: flex; align-items: center; gap: 22px; font-size: 13px; font-weight: 550; }
 .headerActions a { text-decoration: none; }
 .headerActions button {
@@ -67,12 +66,19 @@
 .art[data-interactive=true] { pointer-events: auto; }
 .studio section { position: relative; z-index: 1; min-height: 100svh; pointer-events: none; }
 .studio section a, .studio section button, .studio section [role=button] { pointer-events: auto; }
+/* Native snap preserves wheel, trackpad, touch, keyboard and scrollbar input.
+   A taller snap area (expanded notes or the gallery) remains freely readable. */
+@media (prefers-reduced-motion: no-preference) {
+  :global(html):has(.studio[data-visual=true]) { scroll-snap-type: y mandatory; }
+  .studio[data-visual=true] > [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
+  .studio[data-visual=true] > section[data-snap] { min-height:100svh; min-height:100dvh; }
+}
 .studio section h1, .studio section h2, .studio section h3, .studio section p, .studio section li { margin: 0; }
 .studio section h1, .studio section h2 { font-weight: 720; line-height: 1.03; letter-spacing: -.055em; }
 .mono { font: 500 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
 .introCopy, .overviewCopy, .returnBeat > div, .openBeat > div { position: absolute; left: 50%; transform: translateX(-50%); width: min(90%, 700px); text-align: center; top: 13%; pointer-events: auto; }
 .introCopy h1 { font-size: clamp(56px, 8.1vw, 116px); margin-block: 10px 12px !important; }
-.introCopy h1 span { color: var(--muted); }
+.introLead { font-size: clamp(15px, 1.5vw, 19px); color: var(--muted); }
 .introCopy p:last-child { color: var(--muted); font-size: clamp(15px,1.5vw,19px); max-width: 48ch; margin-inline: auto !important; }
 .overviewCopy h2, .returnBeat h2, .openBeat h2 { font-size: clamp(38px, 5vw, 68px); margin-top: 8px !important; }
 .returnBeat > div, .openBeat > div { top: 12%; }
@@ -135,7 +141,6 @@
 .contact { display:flex; align-items:center; padding:100px 10vw; }
 .contactCard { width:min(440px,42vw); pointer-events:auto; }
 .contactCard h2 { font-size:clamp(41px,5.5vw,76px); margin:10px 0 16px !important; }
-.contactCard > p:not(.mono) { color:var(--muted); margin-bottom:28px !important; }
 .contactLinks { display:grid; border-top:1px solid var(--line); }
 .contactLinks a { display:flex; justify-content:space-between; align-items:center; padding:12px 2px; border-bottom:1px solid var(--line); font-size:16px; text-decoration:none; }
 .contactLinks a:hover { padding-left:9px; }
@@ -147,7 +152,7 @@
 .fallbackMark { position:absolute; width:14%; height:23%; object-fit:contain; left:50%; top:50%; transform:translate(-50%,-50%); opacity:.67; }
 .studio[data-visual=false] .experience { justify-content:center; }
 .studio[data-visual=false] .experienceCopy { width:min(100%,650px); }
-.studio[data-visual=false] .returnBeat, .studio[data-visual=false] .openBeat { min-height:40svh; }
+.studio[data-visual=false] .returnBeat, .studio[data-visual=false] .openBeat { min-height:0; height:0; }
 .studio[data-visual=false] .contact .fallbackLaptop { left:74%; width:min(40vw,430px); top:45%; }
 .dialog { color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:14px; width:min(700px,calc(100% - 32px)); max-height:calc(100svh - 48px); padding:0; margin:auto; overflow:auto; box-shadow:0 25px 100px rgba(0,0,0,.25); }
 .dialog::backdrop { background:rgba(13,14,15,.64); backdrop-filter:blur(5px); }
@@ -178,7 +183,7 @@
   .scrollCue { bottom:74px; }
   .stickerLinks { bottom:75px; width:calc(100% - 30px); gap:6px; }
   .stickerLinks button, .stickerLinks a { padding:10px 12px; }
-  .experience { align-items:flex-start; padding: 44svh 22px 90px; }
+  .experience { align-items:flex-start; padding: 36svh 22px 44px; }
   .experienceCopy { width:100%; background:color-mix(in srgb,var(--surface) 92%,transparent); border:1px solid var(--line); padding:20px; border-radius:13px; box-shadow:0 9px 28px var(--shadow); }
   .experienceCopy h2 { font-size:clamp(34px,8vw,50px); margin:8px 0 10px !important; }
   .experienceCopy h3 { font-size:17px; }
@@ -300,8 +305,9 @@
   background:#08090b;
 }
 .screenSurface .nextLink { margin:24px auto 8px; }
+.galleryTrack { pointer-events:none; }
 .studio[data-visual=true] .gallerySection { padding:0; min-height:0; pointer-events:none !important; }
-.studio[data-visual=true] .galleryExit { min-height:66svh; }
+.studio[data-visual=true] .galleryExit { min-height:100svh; min-height:100dvh; }
 .studio[data-visual=false] .galleryExit { min-height:0; height:0; }
 .fallbackLaptop span[data-diecut=true] { padding:0; border:0; background:transparent; }
 .fallbackMark { transform:translate(-50%,-50%) rotate(180deg); }
@@ -316,9 +322,8 @@
 .contactLinks a { gap:14px; justify-content:flex-start; padding:11px 2px; transition:padding .2s, background .2s; }
 .contactIcon { display:grid; place-items:center; flex:none; width:40px; height:40px; border:1px solid var(--line); border-radius:10px; background:var(--surface); }
 .contactIcon svg { width:21px; height:21px; }
-.contactLabel { display:grid; gap:2px; flex:1; }
+.contactLabel { display:flex; align-items:center; flex:1; }
 .contactLabel strong { font-size:15px; font-weight:600; }
-.contactLabel small { color:var(--muted); font-size:12px; }
 .contactLinks a:hover { padding-left:7px; }
 @media (max-width:759px) {
   .contact { padding-bottom:80px; }

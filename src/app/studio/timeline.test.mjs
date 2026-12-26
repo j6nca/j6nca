@@ -71,3 +71,34 @@ test('projects camera remains locked while the browser content scrolls', () => {
     assert.deepEqual(interpolatePose(a,b,.5),a)
   }
 })
+
+
+test('oversized notes hold the current camera until their final viewport', () => {
+  const offsets = [0, 800, 2200, 3000]
+  const viewport = 800
+  assert.deepEqual(sampleTimeline(800, offsets, viewport), { from:1, to:2, t:0, active:1 })
+  assert.equal(sampleTimeline(1300, offsets, viewport).t, 0)
+  assert.equal(sampleTimeline(1400, offsets, viewport).t, 0)
+  assert.deepEqual(sampleTimeline(1800, offsets, viewport), { from:1, to:2, t:.5, active:2 })
+  assert.deepEqual(sampleTimeline(2200, offsets, viewport), { from:2, to:3, t:0, active:2 })
+  assert.equal(sampleTimeline(1300, offsets, viewport).t, 0)
+})
+
+test('gallery and exit form a single reading range even with zero project overflow', () => {
+  const beats = buildBeats(3)
+  const projectsIndex = beats.findIndex(b => b.kind === 'projects')
+  const viewport = 800
+  for (const overflow of [0, 80, 2400]) {
+    const offsets = beats.map((_,i) => i * viewport)
+    const start = offsets[projectsIndex]
+    offsets[projectsIndex + 1] = start + overflow
+    offsets[projectsIndex + 2] = start + overflow + viewport
+    for (const scroll of [start, start + overflow/2, start + overflow]) {
+      const {from,to,t} = sampleTimeline(scroll, offsets, viewport)
+      const aspect = .46
+      const pose = interpolatePose(poseFor(beats[from], aspect, true), poseFor(beats[to], aspect, true), t)
+      assert.deepEqual(pose, poseFor(beats[projectsIndex], aspect, true))
+    }
+    assert.equal(sampleTimeline(start+overflow+viewport, offsets, viewport).active, projectsIndex+2)
+  }
+})
