@@ -25,6 +25,21 @@ export function stickerFor(index) {
   return STICKER_LAYOUT[index] || { x: 0, z: 0, width: .8, height: .32, angle: 0 }
 }
 
+// Decorative successor-company marks are intentionally independent of the
+// résumé entries and their camera anchors. They never add a work beat.
+const DECORATIVE_STICKERS = [
+  { name: 'Snowflake', placement: { x: -.06, z: -.70, width: .41, height: .41, angle: -.13 } },
+]
+
+export function lidStickers(employers) {
+  return [
+    ...employers.slice(0, STICKER_LAYOUT.length).map((job, i) => ({
+      name: job.name, placement: stickerFor(i), workIndex: i,
+    })),
+    ...DECORATIVE_STICKERS.map(sticker => ({ ...sticker, workIndex: null })),
+  ]
+}
+
 export function buildBeats(count) {
   return [
     { id: 'hello', title: 'Introduction', kind: 'intro' },

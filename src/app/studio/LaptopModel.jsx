@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
-import { interpolatePose, poseFor, stickerFor } from './timeline.mjs'
+import { interpolatePose, poseFor, lidStickers } from './timeline.mjs'
 import { DEVICE, HINGE_Z, LID_Y, employerArt } from './device.mjs'
 import { SCREEN, quadMatrix } from './screen.mjs'
 
@@ -71,11 +71,10 @@ function round(ctx, x, y, w, h, radius) {
   ctx.roundRect(x, y, w, h, radius)
 }
 
-function Sticker({ job, index, onChoose, chosen }) {
+function Sticker({ name, placement: s, index, onChoose, chosen }) {
   const { invalidate } = useThree()
-  const s = stickerFor(index)
-  const art = useMemo(() => employerArt(job.name), [job.name])
-  const label = job.name.split(' (')[0]
+  const art = useMemo(() => employerArt(name), [name])
+  const label = name.split(' (')[0]
   const width = 640, height = Math.round(width*s.height/s.width)
   const { texture, canvas } = useCanvasTexture(width, height, (ctx) => {
     if (art) return
@@ -278,7 +277,7 @@ function Model({ hinge, screen, employers, workCount, onChoose }) {
       <Slab args={[.209,.002,.065]} position={[0,-LH/2-.005,D-.087]} radius={.012} bevel={.0005} material={{color:'#08090b',roughness:.54}}/>
       <mesh position={[0,-LH/2-.0067,D-.084]} rotation={[Math.PI/2,0,0]}><circleGeometry args={[.010,24]}/><meshBasicMaterial color="#232936"/></mesh>
       <LidMark/>
-      {employers.slice(0,7).map((job,i)=><Sticker key={job.name} index={i} job={job} chosen={i<workCount} onChoose={onChoose}/>)}
+      {lidStickers(employers).map(({name, placement, workIndex})=><Sticker key={name} name={name} placement={placement} index={workIndex} chosen={workIndex !== null && workIndex<workCount} onChoose={onChoose}/>)}
     </group>
   </>
 }
