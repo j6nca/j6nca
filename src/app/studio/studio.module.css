@@ -6,6 +6,7 @@
   --line: #d9d6cf;
   --accent: #333633;
   --shadow: rgba(39, 31, 20, .13);
+  --career-overlay: 0;
   position: relative;
   isolation: isolate;
   min-height: 100svh;
@@ -62,7 +63,7 @@
 .chapterNav button[aria-current] { color: var(--ink); font-weight: 600; }
 .chapterNav button[aria-current] > span:last-child { opacity: 1; }
 .chapterNav button[aria-current] .chapterDot { background: var(--ink); border-color: var(--ink); }
-.art { position: fixed; inset: 0; z-index: 0; pointer-events: none; --career-mask: 0; }
+.art { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .art[data-interactive=true] { pointer-events: auto; }
 .studio section { position: relative; z-index: 1; min-height: 100svh; pointer-events: none; }
 .studio section a, .studio section button, .studio section [role=button] { pointer-events: auto; }
@@ -217,18 +218,45 @@
   .studio * { scroll-behavior:auto !important; transition:none !important; }
 }
 
-/* A stable half-plane boundary for the entire career track. Alpha is
-   continuously derived from scroll progress; there is no midpoint mask swap. */
-@media (min-width: 760px) {
-  .art { mask-image: linear-gradient(to right,#000 0%,#000 40%,rgb(0 0 0 / calc(1 - var(--career-mask))) 54%); }
-  .experienceCopy {
-    background: color-mix(in srgb,var(--paper) 97%,transparent);
-    border-radius: 10px; padding: 18px;
-  }
+/* Keep the entire 3D scene visible. Feather the tint behind the scrolling
+   notes, not the canvas itself, so adjacent stickers and the lid stay visible. */
+.studio[data-visual=true] .experienceCopy {
+  --ink: #f8f8f7;
+  --muted: #d8dde2;
+  --note-feather-x: 80px;
+  --note-feather-y: 48px;
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 18px;
+  opacity: min(1, calc(var(--career-overlay) * 2));
+}
+.studio[data-visual=true] .experienceCopy:focus-within { opacity: 1; }
+.studio[data-visual=true] .experienceCopy::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: calc(-1 * var(--note-feather-y)) -9vw calc(-1 * var(--note-feather-y)) calc(-1 * var(--note-feather-x));
+  background: rgb(13 17 23 / .79);
+  mask-image: linear-gradient(to right, transparent, #000 var(--note-feather-x)),
+    linear-gradient(to bottom, transparent, #000 var(--note-feather-y), #000 calc(100% - var(--note-feather-y)), transparent);
+  mask-composite: intersect;
 }
 @media (max-width: 759px) {
-  .art { mask-image: linear-gradient(to bottom,#000 0%,#000 34%,rgb(0 0 0 / calc(1 - var(--career-mask))) 48%); }
-  .experienceCopy { background: var(--surface); }
+  .studio[data-visual=true] .experienceCopy {
+    --note-feather-x: 22px;
+    --note-feather-y: 32px;
+    padding: 20px;
+  }
+  .studio[data-visual=true] .experienceCopy::before {
+    inset-inline: calc(-1 * var(--note-feather-x));
+    mask-image: linear-gradient(to right, transparent, #000 var(--note-feather-x), #000 calc(100% - var(--note-feather-x)), transparent),
+      linear-gradient(to bottom, transparent, #000 var(--note-feather-y), #000 calc(100% - var(--note-feather-y)), transparent);
+  }
 }
 .arrow { display:inline-block; position:relative; flex:none; width:12px; height:12px; vertical-align:middle; color:inherit; }
 .arrow::before,.arrow::after { content:''; position:absolute; display:block; border-color:currentColor; }
