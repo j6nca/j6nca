@@ -20,7 +20,7 @@ remains at `/resume`.
   follow [Apple's technical specifications](https://support.apple.com/en-gb/117736).
 * `LaptopModel.jsx` owns the machined enclosure geometry, keyboard deck,
   trackpad, display, hinge, local studio softboxes, and damped camera rig.
-* All seven authentic employer logo assets live in `public/studio/employers`.
+* All seven authentic employer logo assets and the decorative Snowflake successor-company logo live in `public/studio/employers`. Snowflake is not an additional work beat.
   See `SOURCES.md` there for attribution and provenance. Logo artwork is
   never stretched and does not rely on live third-party image fetching.
 * Career shots share one angle, zoom, and side of the viewport. The camera
