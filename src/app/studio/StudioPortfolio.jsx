@@ -40,7 +40,7 @@ function ProjectImage({ project, eager = false }) {
 
 function Gallery({ onSelect, bodyRef, contentRef, onContact }) {
   const [filter, setFilter] = useState('All')
-  const filters = ['All', 'Kubernetes', 'Observability', 'AI', 'Tools', 'Infrastructure', '3D printing', 'Writing', 'Archive']
+  const filters = ['All', 'Kubernetes', 'Observability', 'AI', 'Tools', 'Infrastructure', '3D printing', 'Writing']
   const shown = filter === 'All' ? projects : projects.filter(p => p.category === filter)
   return <div className={styles.browser}>
     <div className={styles.browserBar}>
