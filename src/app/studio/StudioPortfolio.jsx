@@ -30,6 +30,19 @@ function Arrow({ diagonal = false }) {
   return <span aria-hidden="true" className={styles.arrow} data-diagonal={diagonal}/>
 }
 
+const contactDetails = {
+  github: ['What I’m building', 'M12 2a10 10 0 0 0-3.16 19.49v-2.2c-2.4.52-2.9-1-2.9-1-.4-1-1-1.3-1-1.3-.8-.6.06-.6.06-.6.9.06 1.4.92 1.4.92.8 1.4 2 1 2.5.76.08-.6.3-1 .55-1.23-1.92-.22-3.94-.96-3.94-4.28 0-.95.34-1.73.9-2.34-.1-.22-.4-1.1.09-2.3 0 0 .73-.23 2.4.9a8.3 8.3 0 0 1 4.4 0c1.67-1.13 2.4-.9 2.4-.9.49 1.2.19 2.08.09 2.3.56.61.9 1.39.9 2.34 0 3.33-2.03 4.06-3.96 4.28.31.27.59.8.59 1.6v3.06A10 10 0 0 0 12 2Z'],
+  linkedin: ['Professional experience', 'M3 3h18v18H3z M7 10v7 M7 7v.1 M11 17v-7 M11 13c0-4 6-4 6 0v4'],
+  email: ['Start a conversation', 'M3 5h18v14H3z M3 6l9 7 9-7'],
+  blog: ['Thoughts and experiments', 'M12 5v15 M12 6C9 3 5 3 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3-1-7-1-10 2Z'],
+  resume: ['Experience and background', 'M6 2h8l4 4v16H6z M14 2v5h4 M9 12h6 M9 16h6'],
+}
+function ContactLink({label,href}) {
+  const key=label.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')
+  const [description,path]=contactDetails[key] || ['Find me online','M10 13l4-4 M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0 M16 8l1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0']
+  return <a href={href}><span className={styles.contactIcon}><svg viewBox="0 0 24 24" aria-hidden="true" fill={key==='github'?'currentColor':'none'} stroke={key==='github'?'none':'currentColor'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg></span><span className={styles.contactLabel}><strong>{label}</strong><small>{description}</small></span><Arrow diagonal /></a>
+}
+
 function ProjectImage({ project, eager = false }) {
   return project.media
     // Existing local screenshots are the artwork; static export does not need image optimization.
@@ -230,7 +243,6 @@ export default function StudioPortfolio() {
   }, [canRender,overflow])
 
   const selected = beats[active]
-  const currentChapter = ['overview','experience','overhead'].includes(selected.kind) ? 'work' : ['open','projects','projects-end'].includes(selected.kind) ? 'projects' : selected.id
 
   const galleryActive = ['projects','projects-end'].includes(selected.kind)
   useEffect(() => {
@@ -265,12 +277,6 @@ export default function StudioPortfolio() {
         <button type="button" onClick={toggleTheme} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? '☀' : '☾'}</button>
       </div>
     </header>
-    <nav className={styles.chapterNav} aria-label="Portfolio chapters">
-      {['hello','work','projects','contact'].map((id,i) =>
-        <button type="button" key={id} onClick={() => goTo(id)} aria-current={currentChapter === id ? 'location' : undefined}>
-          <span className={styles.chapterDot}/><span>{['Intro','Work','Projects','Contact'][i]}</span>
-        </button>)}
-    </nav>
     {canRender && <div ref={art} className={styles.art} aria-hidden="true">
       <VisualBoundary onError={() => setCanRender(false)}><LaptopModel beats={beats} scrollRef={scrollRef} invalidateRef={invalidateRef} employers={allWork} workCount={visibleWork.length} onChoose={onChoose} screenRef={screenRef} dark={dark}/></VisualBoundary>
     </div>}
@@ -297,10 +303,7 @@ export default function StudioPortfolio() {
     <section id="work" data-beat className={styles.overview}>
       <div className={styles.overviewCopy}><p className={styles.mono}>Work</p><h2>Where I’ve been.</h2></div>
       {!canRender && <FallbackLaptop />}
-      <div className={styles.stickerLinks}>
-        {visibleWork.map((job,i) => <button type="button" key={job.name} onClick={() => onChoose(i)}>{job.name.split(' (')[0]} <Arrow diagonal /></button>)}
-        <a href="/resume">All experience <Arrow diagonal /></a>
-      </div>
+
     </section>
 
     {visibleWork.map((job,i) => <section className={styles.experience} data-side="right" id={'work-' + i} key={job.name} data-beat>
@@ -325,8 +328,8 @@ export default function StudioPortfolio() {
       <div className={styles.contactCard}>
         <p className={styles.mono}>Contact</p>
         <h2>Let’s connect.</h2>
-        <p>Have something interesting to build or talk about?</p>
-        <div className={styles.contactLinks}>{links.map(([label,href]) => <a key={href} href={href}>{label}<Arrow diagonal /></a>)}</div>
+        <p>Always happy to talk about technology, creative projects, and interesting ideas.</p>
+        <div className={styles.contactLinks}>{links.map(([label,href]) => <ContactLink key={href} label={label} href={href}/>)}</div>
       </div>
       {!canRender && <FallbackLaptop />}
       <footer>© {new Date().getFullYear()} Jonathan Ng <button type="button" onClick={() => goTo('hello')}>Back to top ↑</button></footer>
