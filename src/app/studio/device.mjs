@@ -18,6 +18,7 @@ export const EMPLOYER_ART = Object.freeze({
   'VIA Rail Canada': { file: 'sticker-via-rail.png' },
   'TD Bank': { file: 'sticker-td.png' },
   'Rave': { file: 'sticker-rave.png' },
+  'Snowflake': { file: 'sticker-snowflake.svg' },
 })
 
 export function employerArt(name) {
