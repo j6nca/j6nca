@@ -31,16 +31,16 @@ function Arrow({ diagonal = false }) {
 }
 
 const contactDetails = {
-  github: ['What I’m building', 'M12 2a10 10 0 0 0-3.16 19.49v-2.2c-2.4.52-2.9-1-2.9-1-.4-1-1-1.3-1-1.3-.8-.6.06-.6.06-.6.9.06 1.4.92 1.4.92.8 1.4 2 1 2.5.76.08-.6.3-1 .55-1.23-1.92-.22-3.94-.96-3.94-4.28 0-.95.34-1.73.9-2.34-.1-.22-.4-1.1.09-2.3 0 0 .73-.23 2.4.9a8.3 8.3 0 0 1 4.4 0c1.67-1.13 2.4-.9 2.4-.9.49 1.2.19 2.08.09 2.3.56.61.9 1.39.9 2.34 0 3.33-2.03 4.06-3.96 4.28.31.27.59.8.59 1.6v3.06A10 10 0 0 0 12 2Z'],
-  linkedin: ['Professional experience', 'M3 3h18v18H3z M7 10v7 M7 7v.1 M11 17v-7 M11 13c0-4 6-4 6 0v4'],
+  github: ['What I’m building', 'M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.64 1.22 3.28.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.57 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.65 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.33-2.63 5.28-5.14 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z'],
+  linkedin: ['Professional experience', 'M4.8 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3 9h3.6v12H3zM9.5 9H13v1.65C13.8 9.4 15 8.7 16.7 8.7c3.9 0 4.3 2.6 4.3 5.9V21h-3.6v-5.7c0-1.4-.03-3.2-2-3.2-2 0-2.3 1.5-2.3 3.1V21H9.5z'],
   email: ['Start a conversation', 'M3 5h18v14H3z M3 6l9 7 9-7'],
   blog: ['Thoughts and experiments', 'M12 5v15 M12 6C9 3 5 3 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3-1-7-1-10 2Z'],
-  resume: ['Experience and background', 'M6 2h8l4 4v16H6z M14 2v5h4 M9 12h6 M9 16h6'],
+  resume: ['Experience and background', 'M6 2.5h8l4.5 4.5V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5Z M14 2.5V7h4.5 M8 11h7 M8 14.5h7 M8 18h4'],
 }
 function ContactLink({label,href}) {
   const key=label.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')
   const [description,path]=contactDetails[key] || ['Find me online','M10 13l4-4 M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0 M16 8l1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0']
-  return <a href={href}><span className={styles.contactIcon}><svg viewBox="0 0 24 24" aria-hidden="true" fill={key==='github'?'currentColor':'none'} stroke={key==='github'?'none':'currentColor'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg></span><span className={styles.contactLabel}><strong>{label}</strong><small>{description}</small></span><Arrow diagonal /></a>
+  return <a href={href}><span className={styles.contactIcon}><svg viewBox="0 0 24 24" aria-hidden="true" fill={['github','linkedin'].includes(key)?'currentColor':'none'} stroke={['github','linkedin'].includes(key)?'none':'currentColor'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg></span><span className={styles.contactLabel}><strong>{label}</strong><small>{description}</small></span><Arrow diagonal /></a>
 }
 
 function ProjectImage({ project, eager = false }) {
