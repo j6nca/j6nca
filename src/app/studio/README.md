@@ -61,3 +61,13 @@ before the next stop (Contact). Longer career sections also remain readable;
 the camera holds its pose until the last viewport of that section. Reduced
 motion and no-WebGL visitors retain the ordinary document flow without blank
 camera-only stages or mandatory snapping.
+
+## Elastic grid
+
+The fixed, monochrome grid is an independent background layer beneath the
+laptop, notes and live browser. A cursor-local displacement field gently bends
+the lines and eases back on pointer exit; all distant lines remain straight.
+Canvas 2D draws only while the pointer is moving or the spring is settling,
+with a capped backing resolution. Coarse-pointer and reduced-motion visitors
+get a static CSS grid, with no event capture or animation. Theme changes
+resynchronize the grid ink color without touching the camera or scroll snap.
