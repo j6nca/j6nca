@@ -279,7 +279,7 @@ export default function StudioPortfolio() {
       data-width={presentation.width} data-height={presentation.height}
       data-interactive={galleryActive} aria-hidden={!galleryActive}
       onFocusCapture={syncGalleryFocus}
-      style={{width:presentation.width,height:presentation.height, '--screen-column': presentation.columnWidth ? presentation.columnWidth+'px' : '100%'}}>
+      style={{width:presentation.width,height:presentation.height, '--screen-column': presentation.columnWidth ? presentation.columnWidth+'px' : '100%', '--screen-notch-height': presentation.height*.028+'px'}}>
       <Gallery onSelect={setProject} bodyRef={bodyRef} contentRef={contentRef} onContact={()=>goTo('contact')}/>
       <div className={styles.screenNotch} aria-hidden="true"/>
     </div>}
