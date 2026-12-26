@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useRef, useState } from 'react'
 import { allWork, basics, links, projects, visibleWork } from './data'
-import { buildBeats, careerMask, sampleTimeline, stickerFor } from './timeline.mjs'
+import { buildBeats, careerOverlayOpacity, sampleTimeline, stickerFor } from './timeline.mjs'
 import { DEVICE, employerArt } from './device.mjs'
 import { galleryScroll, screenDimensions } from './screen.mjs'
 import styles from './studio.module.css'
@@ -38,7 +38,7 @@ const contactDetails = {
   resume: ['Experience and background', 'M6 2.5h8l4.5 4.5V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5Z M14 2.5V7h4.5 M8 11h7 M8 14.5h7 M8 18h4'],
 }
 function ContactLink({label,href}) {
-  const key=label.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')
+  const key=label.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'')
   const [description,path]=contactDetails[key] || ['Find me online','M10 13l4-4 M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0 M16 8l1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0']
   return <a href={href}><span className={styles.contactIcon}><svg viewBox="0 0 24 24" aria-hidden="true" fill={['github','linkedin'].includes(key)?'currentColor':'none'} stroke={['github','linkedin'].includes(key)?'none':'currentColor'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg></span><span className={styles.contactLabel}><strong>{label}</strong><small>{description}</small></span><Arrow diagonal /></a>
 }
@@ -218,8 +218,8 @@ export default function StudioPortfolio() {
       if (art.current) {
         art.current.dataset.interactive = String(stage === 'overview' || stage === 'experience')
         art.current.dataset.kind = stage
-        art.current.style.setProperty('--career-mask', String(careerMask(beats[state.from], beats[state.to], state.t)))
       }
+      el.style.setProperty('--career-overlay', String(careerOverlayOpacity(beats[state.from], beats[state.to], state.t)))
       if (bodyRef.current) {
         const start=offsets[beats.findIndex(beat=>beat.kind==='projects')]
         const body=bodyRef.current
