@@ -9,9 +9,9 @@ import { DEVICE, HINGE_Z, LID_Y, employerArt } from './device.mjs'
 import { SCREEN, quadMatrix } from './screen.mjs'
 
 const { width: W, depth: D, baseHeight: H, lidHeight: LH } = DEVICE
-const metal = { color: '#47494d', metalness: .86, roughness: .35, envMapIntensity: .87 }
+const metal = { color: '#d2d4d6', metalness: .72, roughness: .34, envMapIntensity: 1.05 }
 const darkMetal = { color: '#18191b', metalness: .55, roughness: .46 }
-const deckSurface = { color: '#45474a', metalness: .84, roughness: .39, envMapIntensity: .87 }
+const deckSurface = { color: '#c8cacc', metalness: .72, roughness: .39, envMapIntensity: 1.05 }
 const keyMaterial = { color: '#141519', metalness: .04, roughness: .65 }
 
 function roundedRect(w, d, r) {
@@ -254,7 +254,7 @@ function Model({ hinge, screen, employers, workCount, onChoose }) {
     <Shadow />
     {/* One seamless unibody, subtly machined edge, and thin inset bottom plate. */}
     <Slab args={[W,H,D]} position={[0,H/2,0]} radius={DEVICE.corner} bevel={.012} material={metal}/>
-    <Slab args={[W-.055,.008,D-.06]} position={[0,.001,0]} radius={DEVICE.corner-.015} bevel={.002} material={darkMetal}/>
+    <Slab args={[W-.055,.008,D-.06]} position={[0,.001,0]} radius={DEVICE.corner-.015} bevel={.002} material={metal}/>
     {/* Feet remain below the enclosure, rather than floating above the studio floor. */}
     {[-1,1].flatMap(x=>[-1,1].map(z=><mesh key={x+','+z} position={[x*(W/2-.235),-.003,z*(D/2-.24)]}>
       <cylinderGeometry args={[.095,.082,.009,32]}/><meshStandardMaterial color="#17181a" roughness={.96}/>
@@ -263,7 +263,7 @@ function Model({ hinge, screen, employers, workCount, onChoose }) {
     <Keyboard />
     <SpeakerGrilles />
     <Slab args={[1.38,.004,.785]} position={[0,H+.001,.56]} radius={.042} bevel={.0015} material={{color:'#1e2023',metalness:.4,roughness:.6}}/>
-    <Slab args={[1.363,.004,.767]} position={[0,H+.002,.56]} radius={.039} bevel={.0015} material={{...deckSurface,color:'#4a4c50',roughness:.45}}/>
+    <Slab args={[1.363,.004,.767]} position={[0,H+.002,.56]} radius={.039} bevel={.0015} material={{...deckSurface,color:'#bfc2c5',roughness:.45}}/>
     <Ports/>
     <Slab args={[.43,.022,.014]} position={[0,H*.72,D/2-.004]} radius={.006} bevel={.002} material={darkMetal}/>
     {/* Hinge is hidden in the seam when closed and rotates the display alone. */}
