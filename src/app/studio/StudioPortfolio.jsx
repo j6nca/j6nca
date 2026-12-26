@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useRef, useState } from 'react'
 import { allWork, basics, links, projects, visibleWork } from './data'
-import { buildBeats, careerMask, sampleTimeline, stickerFor } from './timeline.mjs'
+import { buildBeats, careerOverlayOpacity, sampleTimeline, stickerFor } from './timeline.mjs'
 import { DEVICE, employerArt } from './device.mjs'
 import { galleryScroll, screenDimensions } from './screen.mjs'
 import styles from './studio.module.css'
@@ -34,11 +34,11 @@ const contactDetails = {
   github: ['What I’m building', 'M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.64 1.22 3.28.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.57 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.65 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.33-2.63 5.28-5.14 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z'],
   linkedin: ['Professional experience', 'M4.8 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3 9h3.6v12H3zM9.5 9H13v1.65C13.8 9.4 15 8.7 16.7 8.7c3.9 0 4.3 2.6 4.3 5.9V21h-3.6v-5.7c0-1.4-.03-3.2-2-3.2-2 0-2.3 1.5-2.3 3.1V21H9.5z'],
   email: ['Start a conversation', 'M3 5h18v14H3z M3 6l9 7 9-7'],
-  blog: ['Thoughts and experiments', 'M12 5v15 M12 6C9 3 5 3 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3-1-7-1-10 2Z'],
+  blog: ['Thoughts and experiments', 'M12 7v14 M12 7C9.5 4.5 6 4 3 5v14c3-1 6.5-.5 9 2 2.5-2.5 6-3 9-2V5c-3-1-6.5-.5-9 2Z M6 8.5c1.2 0 2.3.3 3.3.8 M6 12c1.2 0 2.3.3 3.3.8 M14.7 9.3c1-.5 2.1-.8 3.3-.8 M14.7 12.8c1-.5 2.1-.8 3.3-.8'],
   resume: ['Experience and background', 'M6 2.5h8l4.5 4.5V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5Z M14 2.5V7h4.5 M8 11h7 M8 14.5h7 M8 18h4'],
 }
 function ContactLink({label,href}) {
-  const key=label.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')
+  const key=label.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'')
   const [description,path]=contactDetails[key] || ['Find me online','M10 13l4-4 M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0 M16 8l1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0']
   return <a href={href}><span className={styles.contactIcon}><svg viewBox="0 0 24 24" aria-hidden="true" fill={['github','linkedin'].includes(key)?'currentColor':'none'} stroke={['github','linkedin'].includes(key)?'none':'currentColor'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg></span><span className={styles.contactLabel}><strong>{label}</strong><small>{description}</small></span><Arrow diagonal /></a>
 }
@@ -218,8 +218,8 @@ export default function StudioPortfolio() {
       if (art.current) {
         art.current.dataset.interactive = String(stage === 'overview' || stage === 'experience')
         art.current.dataset.kind = stage
-        art.current.style.setProperty('--career-mask', String(careerMask(beats[state.from], beats[state.to], state.t)))
       }
+      el.style.setProperty('--career-overlay', String(careerOverlayOpacity(beats[state.from], beats[state.to], state.t)))
       if (bodyRef.current) {
         const start=offsets[beats.findIndex(beat=>beat.kind==='projects')]
         const body=bodyRef.current

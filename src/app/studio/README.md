@@ -24,8 +24,8 @@ remains at `/resume`.
   See `SOURCES.md` there for attribution and provenance. Logo artwork is
   never stretched and does not rely on live third-party image fetching.
 * Career shots share one angle, zoom, and side of the viewport. The camera
-  pans only the target between stickers, and the mask fades continuously
-  on entry/exit instead of swapping sides.
+  pans only the target between stickers, and the translucent notes fade continuously
+  on entry/exit. A feathered scrim sits behind the notes without masking the laptop.
 * The 3D scene is client-only and renders on demand. The document owns scrolling,
   focus and keyboard/touch interaction. Reduced-motion/no-WebGL visitors get a
   static laptop illustration and all the same résumé, project and contact data.

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildBeats, workLimit, sampleTimeline, poseFor, interpolatePose, careerMask, stickerFor } from './timeline.mjs'
+import { buildBeats, workLimit, sampleTimeline, poseFor, interpolatePose, careerOverlayOpacity, stickerFor } from './timeline.mjs'
 
 test('work limit is bounded and configurable', () => {
   assert.equal(workLimit(undefined, 7), 3)
@@ -38,7 +38,7 @@ test('portrait and landscape poses are finite, the hinge only opens after overhe
   }
 })
 
-test('career stickers pan in one continuous composition with a constant mask and scale', () => {
+test('career stickers pan in one continuous composition with a constant overlay and scale', () => {
   const beats = buildBeats(7)
   const career = beats.filter(b => b.kind === 'experience')
   for (const aspect of [.45,1.8]) {
@@ -52,11 +52,13 @@ test('career stickers pan in one continuous composition with a constant mask and
       assert.equal(b.target[2],stickerFor(i+1).z)
       assert.deepEqual(interpolatePose(a,b,0),a)
       assert.deepEqual(interpolatePose(a,b,1),b)
-      for (const t of [0,.25,.5,.75,1]) assert.equal(careerMask(career[i],career[i+1],t),1)
+      for (const t of [0,.25,.5,.75,1]) assert.equal(careerOverlayOpacity(career[i],career[i+1],t),1)
     }
-    assert.equal(careerMask(beats[1],career[0],0),0)
-    assert.equal(careerMask(beats[1],career[0],1),1)
-    assert.equal(careerMask(career.at(-1),beats.find(b=>b.kind==='overhead'),1),0)
+    assert.equal(careerOverlayOpacity(beats[1],career[0],0),0)
+    assert.equal(careerOverlayOpacity(beats[1],career[0],1),1)
+    assert.equal(careerOverlayOpacity(beats[1],career[0],.5),.5)
+    assert.equal(careerOverlayOpacity(career[0],beats[1],.5),.5)
+    assert.equal(careerOverlayOpacity(career.at(-1),beats.find(b=>b.kind==='overhead'),1),0)
   }
 })
 
