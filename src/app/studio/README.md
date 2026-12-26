@@ -9,9 +9,10 @@ remains at `/resume`.
 * `NEXT_PUBLIC_PORTFOLIO_WORK_LIMIT`: number of most recent work entries shown
   (default 3), or `all`. Set this at build time for the static export.
 * Work content and contact information are read from `resume/resume.json`.
-* `data.js` uses the existing graph project descriptions and media, then includes
-  older projects from the résumé without duplicates. Add screenshots to local
-  `public/images/projects` and set the relevant `media` field.
+* `data.js` displays only the existing curated `featured` projects from the
+  graph, using their descriptions and media. Older résumé projects stay in the
+  résumé. Update the featured list to change the showcase; add screenshots to
+  local `public/images/projects` and set the relevant `media` field.
 * `timeline.mjs` defines the scroll beats, individual sticker positions and
   camera poses. Desktop/portrait positioning is calculated from camera aspect.
 * `device.mjs` defines the reference footprint and lid height, local employer

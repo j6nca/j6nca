@@ -12,19 +12,11 @@ export const links = [
   ['Blog', 'https://blog.j6n.ca'],
 ]
 
-// Reuse the richer v5 cards and their actual screenshots first. The rest
-// come directly from the résumé rather than silently dropping older work.
+// Only showcase the curated featured projects from the v5 graph. Older
+// projects remain available in the résumé and previous portfolio.
 const featured = [
   ['3d-space', '3D printing'], ['keeb-test', 'Tools'], ['orca-idle', 'AI'],
   ['beacon', 'Observability'], ['seaglass', 'Kubernetes'], ['kube-cats', 'Kubernetes'],
   ['nebula-md', 'Tools'], ['homelab', 'Infrastructure'], ['writing', 'Writing'],
 ]
-const key = s => s.toLowerCase().replace(/[^a-z0-9]/g, '')
-const seen = new Set(featured.map(([id]) => key(content[id].title)))
-export const projects = [
-  ...featured.map(([id, category]) => ({ id, category, ...content[id] })),
-  ...resume.projects.filter(p => !seen.has(key(p.name))).map(p => ({
-    id: 'resume-' + key(p.name), title: p.name, category: 'Archive', text: p.description,
-    highlights: p.highlights || [], links: p.url ? [['Visit project', p.url]] : [],
-  })),
-]
+export const projects = featured.map(([id, category]) => ({ id, category, ...content[id] }))
