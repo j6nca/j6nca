@@ -64,8 +64,7 @@ function Gallery({ onSelect, bodyRef, contentRef, onContact }) {
     <div className={styles.browserBody} ref={bodyRef}>
       <div className={styles.galleryContent} ref={contentRef}>
       <div className={styles.galleryHeader}>
-        <div><p className={styles.mono}>Projects</p><h2 id="projects-title">Things I build.</h2></div>
-        <p>Open-source tools, experiments, and things made out of curiosity.</p>
+        <h2 id="projects-title">Projects</h2>
       </div>
       <div className={styles.filters} aria-label="Filter projects">
         {filters.map(f => <button key={f} type="button" aria-pressed={f === filter} onClick={() => setFilter(f)}>{f}</button>)}
@@ -310,12 +309,8 @@ export default function StudioPortfolio() {
       <Career job={job} index={i} />
     </section>)}
 
-    <section id="return" data-beat className={styles.returnBeat}>
-      <div><h2>Beyond work.</h2><p>Here’s what I’ve been building.</p></div>
-    </section>
-    <section id="open" data-beat className={styles.openBeat}>
-      <div><p className={styles.mono}>Personal projects</p><h2>Let’s open it up.</h2></div>
-    </section>
+    <section id="return" data-beat className={styles.returnBeat} aria-hidden="true"/>
+    <section id="open" data-beat className={styles.openBeat} aria-hidden="true"/>
 
     <section id="projects" data-beat className={styles.gallerySection}
       aria-labelledby={canRender ? undefined : 'projects-title'}
