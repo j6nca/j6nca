@@ -31,16 +31,16 @@ function Arrow({ diagonal = false }) {
 }
 
 const contactDetails = {
-  github: ['What I’m building', 'M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.64 1.22 3.28.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.57 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.65 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.33-2.63 5.28-5.14 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z'],
-  linkedin: ['Professional experience', 'M4.8 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3 9h3.6v12H3zM9.5 9H13v1.65C13.8 9.4 15 8.7 16.7 8.7c3.9 0 4.3 2.6 4.3 5.9V21h-3.6v-5.7c0-1.4-.03-3.2-2-3.2-2 0-2.3 1.5-2.3 3.1V21H9.5z'],
-  email: ['Start a conversation', 'M3 5h18v14H3z M3 6l9 7 9-7'],
-  blog: ['Thoughts and experiments', 'M12 7v14 M12 7C9.5 4.5 6 4 3 5v14c3-1 6.5-.5 9 2 2.5-2.5 6-3 9-2V5c-3-1-6.5-.5-9 2Z M6 8.5c1.2 0 2.3.3 3.3.8 M6 12c1.2 0 2.3.3 3.3.8 M14.7 9.3c1-.5 2.1-.8 3.3-.8 M14.7 12.8c1-.5 2.1-.8 3.3-.8'],
-  resume: ['Experience and background', 'M6 2.5h8l4.5 4.5V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5Z M14 2.5V7h4.5 M8 11h7 M8 14.5h7 M8 18h4'],
+  github: 'M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1 1.72 2.64 1.22 3.28.93.1-.73.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.57 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.65 0c2.15-1.45 3.09-1.15 3.09-1.15.62 1.55.23 2.7.12 2.98.72.79 1.15 1.79 1.15 3.02 0 4.33-2.63 5.28-5.14 5.56.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.78.54A11.25 11.25 0 0 0 12 .75Z',
+  linkedin: 'M4.8 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM3 9h3.6v12H3zM9.5 9H13v1.65C13.8 9.4 15 8.7 16.7 8.7c3.9 0 4.3 2.6 4.3 5.9V21h-3.6v-5.7c0-1.4-.03-3.2-2-3.2-2 0-2.3 1.5-2.3 3.1V21H9.5z',
+  email: 'M3 5h18v14H3z M3 6l9 7 9-7',
+  blog: 'M12 7v14 M12 7C9.5 4.5 6 4 3 5v14c3-1 6.5-.5 9 2 2.5-2.5 6-3 9-2V5c-3-1-6.5-.5-9 2Z M6 8.5c1.2 0 2.3.3 3.3.8 M6 12c1.2 0 2.3.3 3.3.8 M14.7 9.3c1-.5 2.1-.8 3.3-.8 M14.7 12.8c1-.5 2.1-.8 3.3-.8',
+  resume: 'M6 2.5h8l4.5 4.5V20a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 20V4A1.5 1.5 0 0 1 6 2.5Z M14 2.5V7h4.5 M8 11h7 M8 14.5h7 M8 18h4',
 }
 function ContactLink({label,href}) {
   const key=label.toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'')
-  const [description,path]=contactDetails[key] || ['Find me online','M10 13l4-4 M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0 M16 8l1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0']
-  return <a href={href}><span className={styles.contactIcon}><svg viewBox="0 0 24 24" aria-hidden="true" fill={['github','linkedin'].includes(key)?'currentColor':'none'} stroke={['github','linkedin'].includes(key)?'none':'currentColor'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg></span><span className={styles.contactLabel}><strong>{label}</strong><small>{description}</small></span><Arrow diagonal /></a>
+  const path=contactDetails[key] || 'M10 13l4-4 M8 16l-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0 M16 8l1-1a4 4 0 0 1 6 6l-5 5a4 4 0 0 1-6 0'
+  return <a href={href}><span className={styles.contactIcon}><svg viewBox="0 0 24 24" aria-hidden="true" fill={['github','linkedin'].includes(key)?'currentColor':'none'} stroke={['github','linkedin'].includes(key)?'none':'currentColor'} strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={path}/></svg></span><span className={styles.contactLabel}><strong>{label}</strong></span><Arrow diagonal /></a>
 }
 
 function ProjectImage({ project, eager = false }) {
@@ -211,7 +211,7 @@ export default function StudioPortfolio() {
     }
     const update = () => {
       raf = 0
-      const state = sampleTimeline(window.scrollY, offsets)
+      const state = sampleTimeline(window.scrollY, offsets, window.innerHeight)
       scrollRef.current = state
       setActive(old => old === state.active ? old : state.active)
       const stage = beats[state.active]?.kind
@@ -270,7 +270,7 @@ export default function StudioPortfolio() {
 
   return <main ref={root} className={styles.studio} data-dark={dark} data-visual={canRender}>
     <header className={styles.header}>
-      <a href="#hello" className={styles.brand} onClick={e => { e.preventDefault(); goTo('hello') }}>j6n<span>.</span></a>
+      <a href="#hello" className={styles.brand} onClick={e => { e.preventDefault(); goTo('hello') }}>j6n</a>
       <div className={styles.headerActions}>
         <a href="/resume">Résumé <Arrow diagonal /></a>
         <button type="button" onClick={toggleTheme} aria-label={dark ? 'Switch to light theme' : 'Switch to dark theme'}>{dark ? '☀' : '☾'}</button>
@@ -289,41 +289,43 @@ export default function StudioPortfolio() {
       <div className={styles.screenNotch} aria-hidden="true"/>
     </div>}
 
-    <section id="hello" data-beat className={styles.intro}>
+    <section id="hello" data-beat data-snap className={styles.intro}>
       <div className={styles.introCopy}>
-        <p className={styles.mono}>Hello, world.</p>
-        <h1>{basics.name}<span>.</span></h1>
-        <p>{basics.label} in Toronto. Building reliable systems, useful tools, and creative experiments.</p>
+        <p className={styles.introLead}>Hello world, my name is</p>
+        <h1>{basics.name}</h1>
+        <p>SYDE 2021, Site Reliability Engineer, and tinkerer based in Toronto</p>
       </div>
       {!canRender && <FallbackLaptop />}
       <button className={styles.scrollCue} onClick={() => goTo('work')} type="button">Scroll to explore <Arrow /></button>
     </section>
 
-    <section id="work" data-beat className={styles.overview}>
-      <div className={styles.overviewCopy}><p className={styles.mono}>Work</p><h2>Where I’ve been.</h2></div>
+    <section id="work" data-beat data-snap className={styles.overview}>
+      <div className={styles.overviewCopy}><h2>Where I’ve been</h2></div>
       {!canRender && <FallbackLaptop />}
 
     </section>
 
-    {visibleWork.map((job,i) => <section className={styles.experience} data-side="right" id={'work-' + i} key={job.name} data-beat>
+    {visibleWork.map((job,i) => <section className={styles.experience} data-side="right" id={'work-' + i} key={job.name} data-beat data-snap>
       <Career job={job} index={i} />
     </section>)}
 
-    <section id="return" data-beat className={styles.returnBeat} aria-hidden="true"/>
-    <section id="open" data-beat className={styles.openBeat} aria-hidden="true"/>
+    <section id="return" data-beat data-snap className={styles.returnBeat} aria-hidden="true"/>
+    <section id="open" data-beat data-snap className={styles.openBeat} aria-hidden="true"/>
 
-    <section id="projects" data-beat className={styles.gallerySection}
-      aria-labelledby={canRender ? undefined : 'projects-title'}
-      style={canRender ? {height:Math.max(1,overflow+presentation.height*.45)} : undefined}>
-      {!canRender && <Gallery onSelect={setProject} onContact={()=>goTo('contact')}/>}
-    </section>
-    <section id="projects-end" data-beat className={styles.galleryExit} aria-hidden="true"/>
+    {/* One oversized snap area lets visitors scroll every project before
+        advancing to Contact; the internal beat starts camera exit at the end. */}
+    <div className={styles.galleryTrack} data-snap>
+      <section id="projects" data-beat className={styles.gallerySection}
+        aria-labelledby={canRender ? undefined : 'projects-title'}
+        style={canRender ? {height:overflow} : undefined}>
+        {!canRender && <Gallery onSelect={setProject} onContact={()=>goTo('contact')}/>}
+      </section>
+      <section id="projects-end" data-beat className={styles.galleryExit} aria-hidden="true"/>
+    </div>
 
-    <section id="contact" data-beat className={styles.contact}>
+    <section id="contact" data-beat data-snap className={styles.contact}>
       <div className={styles.contactCard}>
-        <p className={styles.mono}>Contact</p>
-        <h2>Let’s connect.</h2>
-        <p>Always happy to talk about technology, creative projects, and interesting ideas.</p>
+        <h2>Let’s connect</h2>
         <div className={styles.contactLinks}>{links.map(([label,href]) => <ContactLink key={href} label={label} href={href}/>)}</div>
       </div>
       {!canRender && <FallbackLaptop />}
