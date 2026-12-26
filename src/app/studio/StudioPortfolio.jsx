@@ -6,6 +6,7 @@ import { allWork, basics, links, projects, visibleWork } from './data'
 import { buildBeats, careerOverlayOpacity, sampleTimeline, lidStickers } from './timeline.mjs'
 import { DEVICE, employerArt } from './device.mjs'
 import { galleryScroll, screenDimensions } from './screen.mjs'
+import ElasticGrid from './ElasticGrid'
 import styles from './studio.module.css'
 
 const LaptopModel = dynamic(() => import('./LaptopModel'), { ssr: false })
@@ -269,6 +270,7 @@ export default function StudioPortfolio() {
 
 
   return <main ref={root} className={styles.studio} data-dark={dark} data-visual={canRender}>
+    <ElasticGrid dark={dark}/>
     <header className={styles.header}>
       <a href="#hello" className={styles.brand} onClick={e => { e.preventDefault(); goTo('hello') }}>j6n</a>
       <div className={styles.headerActions}>
