@@ -30,6 +30,23 @@
 .studio button, .studio a { -webkit-tap-highlight-color: transparent; }
 .studio button:focus-visible, .studio a:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 .studio button { cursor: pointer; }
+/* A static pattern is also the fallback for touch-only, reduced-motion,
+   canvas-disabled and server-rendered visitors. The dynamic canvas occupies
+   the same fixed background layer and cannot intercept any page input. */
+.elasticGrid {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--ink);
+  --grid-line: color-mix(in srgb, var(--ink) 12%, transparent);
+  background-image: linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 25px 25px;
+}
+.elasticGrid[data-ready=true] { background-image: none; }
 .header {
   position: fixed;
   z-index: 9;
