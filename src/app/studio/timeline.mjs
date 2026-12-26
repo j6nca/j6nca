@@ -102,8 +102,8 @@ export function interpolatePose(a, b, progress) {
     ? a[k].map((v, i) => mix(v, b[k][i], t)) : mix(a[k], b[k], t)]))
 }
 
-// Slowly fades the visual/text boundary in and out rather than toggling a
-// hard mask half-way through a pan. All career-to-career segments stay at 1.
-export function careerMask(from, to, progress) {
+// Fade the translucent career notes in/out of the timeline without masking
+// the scene. All career-to-career segments stay at 1.
+export function careerOverlayOpacity(from, to, progress) {
   return mix(from.kind === 'experience' ? 1 : 0, to.kind === 'experience' ? 1 : 0, ease(progress))
 }
