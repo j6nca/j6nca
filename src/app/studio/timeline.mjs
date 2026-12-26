@@ -5,13 +5,13 @@ import { OPEN_LID, SCREEN, SCREEN_FOV_TAN, screenCenter, screenNormal, screenVie
 
 export const DEFAULT_WORK_LIMIT = 3
 export const STICKER_LAYOUT = [
-  { x: -.87, z: -.62, width: .63, height: .71, angle: -.10 },
-  { x: .81, z: -.60, width: .69, height: .70, angle: .09 },
-  { x: -.97, z: .51, width: .39, height: .65, angle: .12 },
-  { x: .84, z: .55, width: .82, height: .49, angle: -.08 },
-  { x: -.85, z: -.07, width: .78, height: .27, angle: -.055 },
-  { x: .98, z: -.01, width: .47, height: .42, angle: .065 },
-  { x: .03, z: .76, width: .51, height: .51, angle: -.10 },
+  { x: -.94, z: -.60, width: .59, height: .67, angle: -.22 },
+  { x: .72, z: -.70, width: .61, height: .62, angle: .17 },
+  { x: -1.15, z: .48, width: .35, height: .58, angle: .24 },
+  { x: .91, z: .49, width: .75, height: .45, angle: -.19 },
+  { x: -.62, z: .03, width: .65, height: .23, angle: -.12 },
+  { x: 1.20, z: -.17, width: .40, height: .36, angle: .26 },
+  { x: -.19, z: .76, width: .45, height: .45, angle: -.16 },
 ]
 
 export function workLimit(value, total) {
