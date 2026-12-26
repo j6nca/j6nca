@@ -245,3 +245,41 @@
   .studio[data-visual=true] .openBeat > div { top: 8%; }
   .studio[data-visual=true] .openBeat h2 { font-size: clamp(24px, 3vw, 40px); }
 }
+
+/* The real gallery is a single fixed DOM surface, transformed from the
+   physical display's projected corner coordinates on each camera frame. */
+.screenSurface {
+  position:fixed; z-index:1; left:0; top:0;
+  transform-origin:0 0; visibility:hidden; overflow:hidden;
+  pointer-events:none; background:var(--surface); isolation:isolate;
+  contain:layout paint;
+}
+.screenSurface[data-interactive=true] { pointer-events:auto; touch-action:pan-y; }
+.screenSurface .browser {
+  display:flex; flex-direction:column; width:100%; height:100%;
+  max-width:none; margin:0; border:0; border-radius:0; box-shadow:none;
+}
+.screenSurface .browserBar { flex:none; padding:var(--screen-notch-height) 20px 0; height:calc(54px + var(--screen-notch-height)); }
+.screenSurface .browserBody { flex:1; min-height:0; overflow:hidden; padding:0; }
+.screenSurface .galleryContent { width:var(--screen-column); max-width:100%; margin-inline:auto; padding:clamp(20px,3vw,42px); }
+.screenSurface .galleryHeader h2 {
+  font-size:clamp(32px,4vw,60px); font-weight:720; letter-spacing:-.055em; line-height:1.03;
+}
+.screenSurface .galleryHeader p, .screenSurface .galleryHeader h2, .screenSurface .projectText p { margin:0; }
+.screenSurface .screenNotch {
+  position:absolute; z-index:2; pointer-events:none; left:50%; top:0;
+  transform:translateX(-50%); width:6.9%; height:2.8%; border-radius:0 0 5px 5px;
+  background:#08090b;
+}
+.screenSurface .nextLink { margin:24px auto 8px; }
+.studio[data-visual=true] .gallerySection { padding:0; min-height:0; pointer-events:none !important; }
+.studio[data-visual=true] .galleryExit { min-height:66svh; }
+.studio[data-visual=false] .galleryExit { min-height:0; height:0; }
+.fallbackLaptop span[data-diecut=true] { padding:0; border:0; background:transparent; }
+.fallbackMark { transform:translate(-50%,-50%) rotate(180deg); }
+@media (max-width:759px) {
+  .screenSurface .browserBar { height:calc(42px + var(--screen-notch-height)); padding-inline:max(14px,calc((100% - var(--screen-column))/2)); }
+  .screenSurface .galleryContent { padding:17px 5px 28px; }
+  .screenSurface .galleryHeader h2 { font-size:34px; }
+  .screenSurface .screenNotch { width:6.9%; height:2.8%; }
+}

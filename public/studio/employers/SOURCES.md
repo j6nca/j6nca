@@ -21,3 +21,15 @@ The available variants for Tempo and TimePlay are contemporary rather than
 necessarily from the employment dates. To change one, replace its corresponding
 local artwork or update `src/app/studio/device.mjs`. The geometry and camera
 positions are independent of artwork dimensions.
+
+## Symbol-first die-cut stickers
+
+The `sticker-*.png` artwork is derived from the original manufacturer/company
+assets. These transparent PNGs preserve original colors and shapes, with
+white contour backing generated from the alpha silhouette (not a rectangular
+card). The StackAdapt, Tempo, and Cryptonumerics symbols are cropped from the
+marks above; VIA omits the secondary wordmark. TD's original green badge
+and Rave's original circular app icon retain their intentional shapes.
+TimePlay uses its official play-symbol [site icon](https://www.timeplay.com/wp-content/uploads/2026/08/fav_icon-300x300.png);
+Rave uses its official [192px app icon](https://rave.io/img/android-icon-192x192.png).
+No generative approximation or redrawing of company artwork is involved.
