@@ -11,13 +11,13 @@ export const HINGE_Z = -DEVICE.depth / 2 + .012
 // Each local artwork file is the real logo, including the older
 // Cryptonumerics logo from its investor's portfolio. No remote client fetches.
 export const EMPLOYER_ART = Object.freeze({
-  'StackAdapt': { file: 'stackadapt.png', background: '#ffffff' },
-  'Tempo Software': { file: 'tempo.png', background: '#ffffff' },
-  'TimePlay': { file: 'timeplay.png', background: '#13191f' },
-  'Cryptonumerics': { file: 'cryptonumerics.png', background: '#ffffff' },
-  'VIA Rail Canada': { file: 'via-rail.png', background: '#ffffff' },
-  'TD Bank': { file: 'td.png', background: '#ffffff' },
-  'Rave': { file: 'rave.png', background: '#191b25' },
+  'StackAdapt': { file: 'sticker-stackadapt.png' },
+  'Tempo Software': { file: 'sticker-tempo.png' },
+  'TimePlay': { file: 'sticker-timeplay.png' },
+  'Cryptonumerics': { file: 'sticker-cryptonumerics.png' },
+  'VIA Rail Canada': { file: 'sticker-via-rail.png' },
+  'TD Bank': { file: 'sticker-td.png' },
+  'Rave': { file: 'sticker-rave.png' },
 })
 
 export function employerArt(name) {

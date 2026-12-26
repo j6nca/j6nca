@@ -3,8 +3,9 @@
 import dynamic from 'next/dynamic'
 import { Component, useCallback, useEffect, useRef, useState } from 'react'
 import { allWork, basics, links, projects, visibleWork } from './data'
-import { buildBeats, careerMask, clamp, sampleTimeline, stickerFor } from './timeline.mjs'
+import { buildBeats, careerMask, sampleTimeline, stickerFor } from './timeline.mjs'
 import { DEVICE, employerArt } from './device.mjs'
+import { galleryScroll, screenDimensions } from './screen.mjs'
 import styles from './studio.module.css'
 
 const LaptopModel = dynamic(() => import('./LaptopModel'), { ssr: false })
@@ -37,7 +38,7 @@ function ProjectImage({ project, eager = false }) {
     : <div className={styles.projectPlaceholder} aria-hidden="true"><span>{project.title.slice(0, 2).toLowerCase()}</span></div>
 }
 
-function Gallery({ onSelect }) {
+function Gallery({ onSelect, bodyRef, contentRef, onContact }) {
   const [filter, setFilter] = useState('All')
   const filters = ['All', 'Kubernetes', 'Observability', 'AI', 'Tools', 'Infrastructure', '3D printing', 'Writing', 'Archive']
   const shown = filter === 'All' ? projects : projects.filter(p => p.category === filter)
@@ -47,7 +48,8 @@ function Gallery({ onSelect }) {
       <div className={styles.address}><span>j6n.ca</span><span> / projects</span></div>
       <a href="https://github.com/j6nca" className={styles.browserLink} aria-label="GitHub profile"><Arrow diagonal /></a>
     </div>
-    <div className={styles.browserBody}>
+    <div className={styles.browserBody} ref={bodyRef}>
+      <div className={styles.galleryContent} ref={contentRef}>
       <div className={styles.galleryHeader}>
         <div><p className={styles.mono}>Projects</p><h2 id="projects-title">Things I build.</h2></div>
         <p>Open-source tools, experiments, and things made out of curiosity.</p>
@@ -64,6 +66,8 @@ function Gallery({ onSelect }) {
             <p>{project.text}</p>
           </div>
         </button>)}
+      </div>
+      <button type="button" className={styles.nextLink} onClick={onContact}>Get in touch <Arrow /></button>
       </div>
     </div>
   </div>
@@ -99,7 +103,7 @@ function FallbackLaptop() {
     <img className={styles.fallbackMark} src="/studio/employers/apple.png" alt="" />
     {allWork.slice(0, 7).map((job, i) => {
       const s = stickerFor(i), art = employerArt(job.name)
-      return <span key={job.name} style={{ left: (s.x / DEVICE.width + .5) * 100 + '%', top: (s.z / DEVICE.depth + .5) * 100 + '%', width: s.width / DEVICE.width * 100 + '%', height: s.height / DEVICE.depth * 100 + '%', background: art?.background || '#fff', color:'#222', transform: 'translate(-50%,-50%) rotate(' + s.angle + 'rad)' }}>
+      return <span key={job.name} data-diecut={!!art} style={{ left: (s.x / DEVICE.width + .5) * 100 + '%', top: (s.z / DEVICE.depth + .5) * 100 + '%', width: s.width / DEVICE.width * 100 + '%', height: s.height / DEVICE.depth * 100 + '%', background: art ? 'transparent' : '#fff', color:'#222', transform: 'translate(-50%,-50%) rotate(' + s.angle + 'rad)' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {art ? <img src={art.src} alt="" /> : job.name.split(' (')[0]}
       </span>
@@ -123,6 +127,11 @@ function Career({ job, index }) {
 export default function StudioPortfolio() {
   const root = useRef(null)
   const art = useRef(null)
+  const screenRef = useRef(null)
+  const bodyRef = useRef(null)
+  const contentRef = useRef(null)
+  const [presentation, setPresentation] = useState(() => screenDimensions(1440,900))
+  const [overflow, setOverflow] = useState(0)
   const scrollRef = useRef({ from:0, to:0, t:0, active:0 })
   const invalidateRef = useRef(null)
   const [active, setActive] = useState(0)
@@ -150,6 +159,24 @@ export default function StudioPortfolio() {
     return () => motion.removeEventListener('change', update)
   }, [])
 
+  useEffect(() => {
+    const resize = () => setPresentation(screenDimensions(document.documentElement.clientWidth,window.innerHeight))
+    resize()
+    window.addEventListener('resize',resize)
+    return () => window.removeEventListener('resize',resize)
+  }, [])
+
+  useEffect(() => {
+    if (!canRender || !bodyRef.current || !contentRef.current) return
+    const body = bodyRef.current
+    const measure = () => setOverflow(Math.max(0,body.scrollHeight-body.clientHeight))
+    const observer = new ResizeObserver(measure)
+    observer.observe(body)
+    observer.observe(contentRef.current)
+    measure()
+    return () => observer.disconnect()
+  }, [canRender])
+
   const toggleTheme = () => {
     const value = !dark
     setDark(value)
@@ -175,16 +202,16 @@ export default function StudioPortfolio() {
       const state = sampleTimeline(window.scrollY, offsets)
       scrollRef.current = state
       setActive(old => old === state.active ? old : state.active)
-      const from = beats[state.from]?.kind, to = beats[state.to]?.kind
       const stage = beats[state.active]?.kind
       if (art.current) {
-        let opacity = 1
-        if (from === 'open' && to === 'projects') opacity = 1 - clamp((state.t - .25) / .65)
-        if (from === 'projects') opacity = to === 'contact' ? clamp((state.t - .55) / .4) : 0
-        art.current.style.opacity = String(opacity)
         art.current.dataset.interactive = String(stage === 'overview' || stage === 'experience')
         art.current.dataset.kind = stage
         art.current.style.setProperty('--career-mask', String(careerMask(beats[state.from], beats[state.to], state.t)))
+      }
+      if (bodyRef.current) {
+        const start=offsets[beats.findIndex(beat=>beat.kind==='projects')]
+        const body=bodyRef.current
+        body.scrollTop=galleryScroll(window.scrollY,start,body.scrollHeight-body.clientHeight)
       }
       invalidateRef.current?.()
     }
@@ -200,10 +227,35 @@ export default function StudioPortfolio() {
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', measure)
     }
-  }, [canRender])
+  }, [canRender,overflow])
 
   const selected = beats[active]
-  const currentChapter = ['overview','experience','overhead'].includes(selected.kind) ? 'work' : ['open','projects'].includes(selected.kind) ? 'projects' : selected.id
+  const currentChapter = ['overview','experience','overhead'].includes(selected.kind) ? 'work' : ['open','projects','projects-end'].includes(selected.kind) ? 'projects' : selected.id
+
+  const galleryActive = ['projects','projects-end'].includes(selected.kind)
+  useEffect(() => {
+    if (screenRef.current) screenRef.current.inert = !galleryActive
+  }, [galleryActive,canRender])
+
+  // Tab focus can scroll an overflow-hidden container. Keep that movement
+  // synchronized with the native document timeline rather than losing it.
+  const syncGalleryFocus = event => {
+    const item=event.target, body=bodyRef.current
+    if (!galleryActive || !body || !body.contains(item)) return
+    const start=document.getElementById('projects').getBoundingClientRect().top+window.scrollY
+    const rect=body.getBoundingClientRect(), itemRect=item.getBoundingClientRect()
+    const scale=rect.height/body.clientHeight
+    if (!scale) return
+    const top=body.scrollTop+(itemRect.top-rect.top)/scale
+    const bottom=top+itemRect.height/scale
+    const current=galleryScroll(window.scrollY,start,overflow)
+    // Never move the page for focus already inside the visible browser area
+    // (including a dialog returning focus to the clicked card).
+    if(top>=current-2 && bottom<=current+body.clientHeight+2) return
+    const desired=top<current?top:bottom-body.clientHeight
+    window.scrollTo(0,start+galleryScroll(desired,0,overflow))
+  }
+
 
   return <main ref={root} className={styles.studio} data-dark={dark} data-visual={canRender}>
     <header className={styles.header}>
@@ -220,7 +272,16 @@ export default function StudioPortfolio() {
         </button>)}
     </nav>
     {canRender && <div ref={art} className={styles.art} aria-hidden="true">
-      <VisualBoundary onError={() => setCanRender(false)}><LaptopModel beats={beats} scrollRef={scrollRef} invalidateRef={invalidateRef} employers={allWork} workCount={visibleWork.length} onChoose={onChoose} projects={projects} dark={dark}/></VisualBoundary>
+      <VisualBoundary onError={() => setCanRender(false)}><LaptopModel beats={beats} scrollRef={scrollRef} invalidateRef={invalidateRef} employers={allWork} workCount={visibleWork.length} onChoose={onChoose} screenRef={screenRef} dark={dark}/></VisualBoundary>
+    </div>}
+
+    {canRender && <div ref={screenRef} className={styles.screenSurface}
+      data-width={presentation.width} data-height={presentation.height}
+      data-interactive={galleryActive} aria-hidden={!galleryActive}
+      onFocusCapture={syncGalleryFocus}
+      style={{width:presentation.width,height:presentation.height, '--screen-column': presentation.columnWidth ? presentation.columnWidth+'px' : '100%'}}>
+      <Gallery onSelect={setProject} bodyRef={bodyRef} contentRef={contentRef} onContact={()=>goTo('contact')}/>
+      <div className={styles.screenNotch} aria-hidden="true"/>
     </div>}
 
     <section id="hello" data-beat className={styles.intro}>
@@ -253,10 +314,12 @@ export default function StudioPortfolio() {
       <div><p className={styles.mono}>Personal projects</p><h2>Let’s open it up.</h2></div>
     </section>
 
-    <section id="projects" aria-labelledby="projects-title" data-beat className={styles.gallerySection}>
-      <Gallery onSelect={setProject} />
-      <button type="button" className={styles.nextLink} onClick={() => goTo('contact')}>Get in touch <Arrow /></button>
+    <section id="projects" data-beat className={styles.gallerySection}
+      aria-labelledby={canRender ? undefined : 'projects-title'}
+      style={canRender ? {height:Math.max(1,overflow+presentation.height*.45)} : undefined}>
+      {!canRender && <Gallery onSelect={setProject} onContact={()=>goTo('contact')}/>}
     </section>
+    <section id="projects-end" data-beat className={styles.galleryExit} aria-hidden="true"/>
 
     <section id="contact" data-beat className={styles.contact}>
       <div className={styles.contactCard}>

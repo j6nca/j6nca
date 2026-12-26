@@ -11,7 +11,7 @@ test('work limit is bounded and configurable', () => {
 })
 test('beats return overhead before opening, then projects and contact', () => {
   const beats = buildBeats(3)
-  assert.deepEqual(beats.map(b => b.kind), ['intro','overview','experience','experience','experience','overhead','open','projects','contact'])
+  assert.deepEqual(beats.map(b => b.kind), ['intro','overview','experience','experience','experience','overhead','open','projects','projects-end','contact'])
   assert.deepEqual(beats.filter(b => b.kind === 'experience').map(b => b.side), ['right','right','right'])
   assert.equal(new Set(beats.map(b => b.id)).size, beats.length)
 })
@@ -57,5 +57,15 @@ test('career stickers pan in one continuous composition with a constant mask and
     assert.equal(careerMask(beats[1],career[0],0),0)
     assert.equal(careerMask(beats[1],career[0],1),1)
     assert.equal(careerMask(career.at(-1),beats.find(b=>b.kind==='overhead'),1),0)
+  }
+})
+
+test('projects camera remains locked while the browser content scrolls', () => {
+  const beats=buildBeats(3)
+  for(const [aspect,mobile] of [[1.6,false],[.46,true]]) {
+    const a=poseFor(beats.find(b=>b.kind==='projects'),aspect,mobile)
+    const b=poseFor(beats.find(b=>b.kind==='projects-end'),aspect,mobile)
+    assert.deepEqual(a,b)
+    assert.deepEqual(interpolatePose(a,b,.5),a)
   }
 })

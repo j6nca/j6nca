@@ -33,3 +33,20 @@ remains at `/resume`.
 
 `npm run test:canvas` now includes the v6 timeline tests. The existing canvas
 validation workflow continues to run lint, build, and its old route size budget.
+
+## Die-cut stickers and continuous screen zoom
+
+The sticker PNGs are symbol-first authentic logo art with transparent cutout
+edges and white silhouette backing. The Apple mark is rotated so the stem
+points toward the free/opening edge, opposite the rear hinge.
+
+`screen.mjs` defines shared display geometry, the front-on closeup camera,
+logical browser dimensions, and a four-corner perspective transform. The
+same interactive DOM gallery is projected onto the physical display plane
+from the first open-lid view through the zoom and browsing segment. There is
+no canvas screenshot or crossfade to a second gallery. The document scroll
+advances the clipped browser body; the extra `projects-end` beat holds the
+camera still during browsing before pulling away and closing the lid. On
+portrait viewports the camera zooms into the central, single-column browser
+content. When WebGL/reduced-motion disables the model the gallery is rendered
+in normal document flow.

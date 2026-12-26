@@ -6,6 +6,7 @@ import { Environment, Lightformer } from '@react-three/drei'
 import * as THREE from 'three'
 import { interpolatePose, poseFor, stickerFor } from './timeline.mjs'
 import { DEVICE, HINGE_Z, LID_Y, employerArt } from './device.mjs'
+import { SCREEN, quadMatrix } from './screen.mjs'
 
 const { width: W, depth: D, baseHeight: H, lidHeight: LH } = DEVICE
 const metal = { color: '#47494d', metalness: .86, roughness: .35, envMapIntensity: .87 }
@@ -75,18 +76,14 @@ function Sticker({ job, index, onChoose, chosen }) {
   const s = stickerFor(index)
   const art = useMemo(() => employerArt(job.name), [job.name])
   const label = job.name.split(' (')[0]
-  const width = 1080, height = Math.round(width*s.height/s.width)
+  const width = 640, height = Math.round(width*s.height/s.width)
   const { texture, canvas } = useCanvasTexture(width, height, (ctx) => {
-    // Fine cut paper edge, matte stock, and authentic logos at native aspect.
-    const radius = Math.min(78, height*.19)
-    round(ctx, 4, 4, width-8, height-8, radius); ctx.fillStyle = '#f1f0eb'; ctx.fill()
-    round(ctx, 10, 10, width-20, height-20, radius-5); ctx.fillStyle = art?.background || '#fff'; ctx.fill()
-    // Only unknown/new employers have a plain text fallback.
-    if (!art) {
-      ctx.fillStyle='#252526';ctx.font='700 '+Math.round(height*.33)+'px Arial'
-      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,width/2,height/2,width-40)
-    }
-  }, [width, height, label, art?.background])
+    if (art) return
+    round(ctx, 8, 8, width-16, height-16, height*.18)
+    ctx.fillStyle='#ffffff';ctx.fill()
+    ctx.fillStyle='#252526';ctx.font='700 '+Math.round(height*.33)+'px Arial'
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,width/2,height/2,width-40)
+  }, [width, height, label, art?.src])
   useEffect(() => {
     if (!art) return
     const img = new Image()
@@ -94,8 +91,8 @@ function Sticker({ job, index, onChoose, chosen }) {
     img.onload = () => {
       if (!live) return
       const ctx=canvas.getContext('2d')
-      const padX=width*.075, padY=height*.125
-      const scale=Math.min((width-2*padX)/img.width,(height-2*padY)/img.height)
+      ctx.clearRect(0,0,width,height)
+      const scale=Math.min(width/img.width,height/img.height)
       const w=img.width*scale,h=img.height*scale
       ctx.drawImage(img,(width-w)/2,(height-h)/2,w,h)
       texture.needsUpdate=true; invalidate()
@@ -131,7 +128,7 @@ function LidMark() {
     img.src='/studio/employers/apple.png'
     return()=>{live=false}
   },[canvas,texture,invalidate])
-  return <mesh position={[0,LH/2+.001, -HINGE_Z]} rotation={[-Math.PI/2,0,0]}>
+  return <mesh position={[0,LH/2+.001, -HINGE_Z]} rotation={[-Math.PI/2,0,Math.PI]}>
     <planeGeometry args={[.43,.50]} />
     <meshStandardMaterial map={texture} alphaTest={.09} roughness={.19} metalness={.92} envMapIntensity={1.2} />
   </mesh>
@@ -229,48 +226,14 @@ function Ports() {
     <Port side={1} z={-.27} width={.25} height={.019} roundness={.004}/>
   </>
 }
-function Screen({ projects }) {
-  const { invalidate } = useThree()
-  const preview = useMemo(() => projects.filter(p => p.media).slice(0, 6), [projects])
-  const { texture, canvas } = useCanvasTexture(1200, 760, (ctx) => {
-    ctx.fillStyle = '#f5f4f0'; ctx.fillRect(0, 0, 1200, 760)
-    ctx.fillStyle = '#e4e3df'; ctx.fillRect(0, 0, 1200, 62)
-    for (const [i, color] of ['#b8b5ae','#a9a7a0','#97958e'].entries()) {
-      ctx.beginPath(); ctx.arc(30 + i * 24, 31, 7, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill()
-    }
-    ctx.fillStyle = '#f9f9f8'; round(ctx, 222, 12, 756, 38, 10); ctx.fill()
-    ctx.fillStyle = '#575654'; ctx.font = '20px Arial'; ctx.textAlign = 'center'; ctx.fillText('j6n.ca / projects', 600, 37)
-    ctx.textAlign = 'left'; ctx.fillStyle = '#232321'; ctx.font = '700 56px Arial'; ctx.fillText('Things I build.', 48, 143)
-    for (const [i, project] of preview.entries()) {
-      const x = 48 + i % 3 * 373, y = 182 + Math.floor(i / 3) * 273
-      ctx.fillStyle = '#e5e5e1'; round(ctx, x, y, 356, 192, 12); ctx.fill()
-      ctx.fillStyle = '#252525'; ctx.font = '700 25px Arial'; ctx.fillText(project.title, x, y + 226)
-      ctx.font = '19px Arial'; ctx.fillStyle = '#6d6d68'; ctx.fillText(project.category, x, y + 251)
-    }
-  }, [preview])
-  useEffect(() => {
-    let cancelled = false
-    const ctx = canvas.getContext('2d')
-    preview.forEach((project, i) => {
-      const image = new Image()
-      image.onload = () => {
-        if (cancelled) return
-        const x = 48 + i % 3 * 373, y = 182 + Math.floor(i / 3) * 273
-        const scale = Math.max(356 / image.width, 192 / image.height)
-        ctx.save(); round(ctx, x, y, 356, 192, 12); ctx.clip()
-        ctx.drawImage(image, x + (356 - image.width * scale) / 2, y + (192 - image.height * scale) / 2, image.width * scale, image.height * scale)
-        ctx.restore(); texture.needsUpdate = true; invalidate()
-      }
-      image.src = project.media.src
-    })
-    return () => { cancelled = true }
-  }, [canvas, texture, preview, invalidate])
-  return <mesh position={[0, -DEVICE.lidHeight/2-.0038, D/2+.034]} rotation={[Math.PI / 2, 0, 0]}>
-    <planeGeometry args={[W-.100, D-.142]} />
-    <meshBasicMaterial map={texture} toneMapped={false} />
+function Screen({ screen }) {
+  // This physical glass plane is also the anchor for the live DOM browser.
+  // There is no second canvas-painted gallery to fade or switch to.
+  return <mesh ref={screen} position={[0, SCREEN.y, SCREEN.z]} rotation={[Math.PI/2,0,0]}>
+    <planeGeometry args={[SCREEN.width,SCREEN.height]}/>
+    <meshBasicMaterial color="#111214" toneMapped={false}/>
   </mesh>
 }
-
 
 function Shadow() {
   const { texture }=useCanvasTexture(512,384,(ctx)=>{
@@ -286,7 +249,7 @@ function Shadow() {
   </mesh>
 }
 
-function Model({ hinge, employers, workCount, onChoose, projects }) {
+function Model({ hinge, screen, employers, workCount, onChoose }) {
   return <>
     <Shadow />
     {/* One seamless unibody, subtly machined edge, and thin inset bottom plate. */}
@@ -310,7 +273,7 @@ function Model({ hinge, employers, workCount, onChoose, projects }) {
     <group ref={hinge} position={[0,LID_Y,HINGE_Z]}>
       <Slab args={[W,LH,D-.012]} position={[0,0,(D-.012)/2]} radius={DEVICE.corner} bevel={.007} />
       <Slab args={[W-.055,.005,D-.065]} position={[0,-LH/2-.0005,(D-.012)/2]} radius={.048} bevel={.001} material={{color:'#08090b',metalness:.18,roughness:.37}}/>
-      <Screen projects={projects}/>
+      <Screen screen={screen}/>
       {/* Display notch and camera, on the inside of the lid only. */}
       <Slab args={[.209,.002,.065]} position={[0,-LH/2-.005,D-.087]} radius={.012} bevel={.0005} material={{color:'#08090b',roughness:.54}}/>
       <mesh position={[0,-LH/2-.0067,D-.084]} rotation={[Math.PI/2,0,0]}><circleGeometry args={[.010,24]}/><meshBasicMaterial color="#232936"/></mesh>
@@ -337,8 +300,9 @@ function StudioLights({dark}) {
   </>
 }
 
-function Scene({ beats, scrollRef, invalidateRef, employers, workCount, onChoose, projects, dark }) {
+function Scene({ beats, scrollRef, invalidateRef, employers, workCount, onChoose, screenRef, dark }) {
   const hinge=useRef(null)
+  const screen=useRef(null)
   const initialized=useRef(false)
   const {camera,size,invalidate}=useThree()
   const direction=useMemo(()=>new THREE.Vector3(),[])
@@ -348,6 +312,13 @@ function Scene({ beats, scrollRef, invalidateRef, employers, workCount, onChoose
   const desiredEye=useMemo(()=>new THREE.Vector3(),[])
   const actualTarget=useMemo(()=>new THREE.Vector3(),[])
   const worldUp=useMemo(()=>new THREE.Vector3(0,1,0),[])
+  const screenCorners=useMemo(()=>[
+    [-SCREEN.width/2,SCREEN.height/2],[SCREEN.width/2,SCREEN.height/2],
+    [SCREEN.width/2,-SCREEN.height/2],[-SCREEN.width/2,-SCREEN.height/2],
+  ].map(([x,y])=>new THREE.Vector3(x,y,0)),[])
+  const projected=useMemo(()=>new THREE.Vector3(),[])
+  const normal=useMemo(()=>new THREE.Vector3(),[])
+  const center=useMemo(()=>new THREE.Vector3(),[])
   useEffect(()=>{
     invalidateRef.current=invalidate;invalidate()
     return()=>{invalidateRef.current=null}
@@ -372,12 +343,32 @@ function Scene({ beats, scrollRef, invalidateRef, employers, workCount, onChoose
     actualTarget.lerp(target,alpha)
     camera.up.copy(worldUp);camera.lookAt(actualTarget)
     if(hinge.current) hinge.current.rotation.x=THREE.MathUtils.lerp(hinge.current.rotation.x,pose.lid,alpha)
+    const surface=screenRef.current
+    if(surface && screen.current) {
+      camera.updateMatrixWorld()
+      screen.current.updateWorldMatrix(true,false)
+      const matrix=screen.current.matrixWorld
+      normal.set(0,0,1).transformDirection(matrix)
+      center.setFromMatrixPosition(matrix)
+      const facing=normal.dot(projected.copy(camera.position).sub(center)) > .025
+      let corners=null
+      if(facing) {
+        corners=screenCorners.map(point=>{
+          projected.copy(point).applyMatrix4(matrix).project(camera)
+          return [(projected.x+1)*size.width/2,(1-projected.y)*size.height/2,projected.z]
+        })
+      }
+      const transform=corners && corners.every(p=>p[2]>-1 && p[2]<1)
+        ? quadMatrix(corners.map(p=>p.slice(0,2)),Number(surface.dataset.width),Number(surface.dataset.height)) : null
+      surface.style.visibility=transform?'visible':'hidden'
+      if(transform) surface.style.transform='matrix3d('+transform.join(',')+')'
+    }
     const error=camera.position.distanceTo(desiredEye)+actualTarget.distanceTo(target)+Math.abs((hinge.current?.rotation.x||0)-pose.lid)
     if(error>.0008) invalidate()
   })
   return <>
     <StudioLights dark={dark}/>
-    <Model hinge={hinge} employers={employers} workCount={workCount} onChoose={onChoose} projects={projects}/>
+    <Model hinge={hinge} screen={screen} employers={employers} workCount={workCount} onChoose={onChoose}/>
   </>
 }
 

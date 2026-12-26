@@ -1,16 +1,17 @@
 // All beats use measured document offsets rather than capturing wheel or touch
 // input. The same reversible timeline works with a scrollbar and keyboard.
 import { DEVICE, LID_Y } from './device.mjs'
+import { OPEN_LID, SCREEN, SCREEN_FOV_TAN, screenCenter, screenNormal, screenViewport } from './screen.mjs'
 
 export const DEFAULT_WORK_LIMIT = 3
 export const STICKER_LAYOUT = [
-  { x: -.76, z: -.61, width: 1.12, height: .31, angle: -.055 },
-  { x: .66, z: -.65, width: .90, height: .30, angle: .075 },
-  { x: -.92, z: .43, width: 1.02, height: .27, angle: .07 },
-  { x: .79, z: .48, width: 1.21, height: .25, angle: -.06 },
-  { x: -.94, z: -.03, width: .60, height: .40, angle: -.095 },
-  { x: .96, z: -.10, width: .43, height: .43, angle: .065 },
-  { x: .03, z: .78, width: .64, height: .33, angle: -.05 },
+  { x: -.87, z: -.62, width: .63, height: .71, angle: -.10 },
+  { x: .81, z: -.60, width: .69, height: .70, angle: .09 },
+  { x: -.97, z: .51, width: .39, height: .65, angle: .12 },
+  { x: .84, z: .55, width: .82, height: .49, angle: -.08 },
+  { x: -.85, z: -.07, width: .78, height: .27, angle: -.055 },
+  { x: .98, z: -.01, width: .47, height: .42, angle: .065 },
+  { x: .03, z: .76, width: .51, height: .51, angle: -.10 },
 ]
 
 export function workLimit(value, total) {
@@ -35,6 +36,7 @@ export function buildBeats(count) {
     { id: 'return', title: 'Back to the lid', kind: 'overhead' },
     { id: 'open', title: 'Open the laptop', kind: 'open' },
     { id: 'projects', title: 'Projects', kind: 'projects' },
+    { id: 'projects-end', title: 'Leave the screen', kind: 'projects-end' },
     { id: 'contact', title: 'Contact', kind: 'contact' },
   ]
 }
@@ -77,10 +79,14 @@ export function poseFor(beat, aspect, mobile) {
       return { ...base, position: [0, -.04], distance: fit(DEVICE.width+.08, DEVICE.depth+.1, mobile ? .9 : .68, .55) }
     case 'open':
       return { ...base, target: [0, .90, -.20], direction: [0, .46, 1.70],
-        distance: fit(3.40, 2.35, mobile ? .89 : .64, mobile ? .64 : .48), position: [0, -.12], lid: -Math.PI * .59 }
+        distance: fit(3.40, 2.35, mobile ? .89 : .64, mobile ? .64 : .48), position: [0, -.12], lid: OPEN_LID }
     case 'projects':
-      return { ...base, target: [0, 1.12, -1.42], direction: [0, .19, 1],
-        distance: fit(3.04, 2.05, .98, .95), lid: -Math.PI * .59 }
+    case 'projects-end': {
+      const { heightFraction } = screenViewport(aspect, mobile)
+      return { ...base, target: screenCenter(), direction: screenNormal(),
+        distance: SCREEN.height / (2 * SCREEN_FOV_TAN * heightFraction),
+        position: [0, -.035], lid: OPEN_LID }
+    }
     case 'contact':
       return { ...base, direction: [-.8, 1, 1.43], distance: fit(3.3, 1.75, mobile ? .78 : .42, .42),
         position: mobile ? [0, .43] : [.38, -.05], lid: 0 }
