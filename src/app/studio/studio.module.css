@@ -106,12 +106,8 @@
   display: flex;
   align-items: flex-start;
   gap: 16px;
-  padding: 22px 24px;
+  padding: 16px 20px;
   text-align: left;
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: 0 6px 24px color-mix(in srgb, var(--shadow) 60%, transparent);
 }
 .introAvatar { display: block; width: 64px; height: 64px; flex: none; object-fit: cover; object-position: center; border-radius: 10px; }
 .introMessage { min-width: 0; flex: 1; }
@@ -225,7 +221,7 @@
   .chapterNav button { min-width:40px; min-height:36px; flex-direction:column; justify-content:center; gap:3px; font-size:9px; }
   .chapterNav button > span:last-child { opacity:1; }
   .introCopy, .overviewCopy, .returnBeat > div, .openBeat > div { top:15%; width:calc(100% - 42px); }
-  .introCopy { top: max(72px, 13%); width: min(calc(100% - 32px), 520px); padding: 16px; gap: 12px; }
+  .introCopy { top: max(72px, 13%); width: min(calc(100% - 32px), 520px); padding: 10px 0; gap: 12px; }
   .introAvatar { width: 48px; height: 48px; border-radius: 8px; }
   .introCopy h1 { font-size: 22px; }
   .introMessage p { font-size: 15px; }
