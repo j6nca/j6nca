@@ -6,6 +6,8 @@
   --line: #d9d6cf;
   --accent: #333633;
   --intro-gold: #956200;
+  --intro-code-ink: #963d35;
+  --intro-code-fill: #e8e5e0;
   --shadow: rgba(39, 31, 20, .13);
   --career-overlay: 0;
   position: relative;
@@ -25,6 +27,8 @@
   --line: #3c3f41;
   --accent: #f0efec;
   --intro-gold: #f2c45c;
+  --intro-code-ink: #f1a693;
+  --intro-code-fill: #34363a;
   --shadow: rgba(0,0,0,.4);
   background: radial-gradient(ellipse at 40% 15%, #292c30 0%, var(--paper) 62%, #111315 100%);
   color-scheme: dark;
@@ -113,6 +117,16 @@
 .introMessage { min-width: 0; flex: 1; }
 .introCopy h1 { color: var(--intro-gold); font-size: clamp(22px, 2.4vw, 29px); line-height: 1.2 !important; letter-spacing: -.035em !important; margin-bottom: 6px !important; }
 .introMessage p { color: var(--ink); font-size: clamp(15px, 1.5vw, 18px); line-height: 1.55; }
+.introCode {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: .9em;
+  color: var(--intro-code-ink);
+  background: var(--intro-code-fill);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 5px;
+  white-space: nowrap;
+}
 .overviewCopy h2, .returnBeat h2, .openBeat h2 { font-size: clamp(38px, 5vw, 68px); margin-top: 8px !important; }
 .returnBeat > div, .openBeat > div { top: 12%; }
 .returnBeat p { color:var(--muted); margin-top: 12px !important; }

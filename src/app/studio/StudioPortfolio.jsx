@@ -298,7 +298,7 @@ export default function StudioPortfolio() {
         <img className={styles.introAvatar} src="/studio/portrait.webp" alt="" width={64} height={64} />
         <div className={styles.introMessage}>
           <h1>{basics.name}</h1>
-          <p>Hello world, I&apos;m a SYDE 2021 grad, Site Reliability Engineer, and tinkerer based in Toronto</p>
+          <p><code className={styles.introCode}>Hello World</code> 👋, I&apos;m a Site Reliability Engineer, and tinkerer from SYDE 2021 based in Toronto</p>
         </div>
       </div>
       {!canRender && <FallbackLaptop />}
