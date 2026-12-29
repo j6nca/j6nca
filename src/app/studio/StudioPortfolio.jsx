@@ -293,9 +293,13 @@ export default function StudioPortfolio() {
 
     <section id="hello" data-beat data-snap className={styles.intro}>
       <div className={styles.introCopy}>
-        <p className={styles.introLead}>Hello world, my name is</p>
-        <h1>{basics.name}</h1>
-        <p>SYDE 2021, Site Reliability Engineer, and tinkerer based in Toronto</p>
+        {/* The adjacent sender heading already identifies the portrait. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={styles.introAvatar} src="/studio/portrait.webp" alt="" width={64} height={64} />
+        <div className={styles.introMessage}>
+          <h1>{basics.name}</h1>
+          <p>Hello world, I&apos;m a SYDE 2021 grad, Site Reliability Engineer, and tinkerer based in Toronto</p>
+        </div>
       </div>
       {!canRender && <FallbackLaptop />}
       <button className={styles.scrollCue} onClick={() => goTo('work')} type="button">Scroll to explore <Arrow /></button>
